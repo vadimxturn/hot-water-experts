@@ -202,7 +202,7 @@ export function HomePage({ settings }: { settings: Settings }) {
 
         {/* Trust strip */}
         <section className="border-y border-line bg-white pt-6 lg:pt-0">
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px bg-line px-0 lg:grid-cols-4">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-px bg-line px-0 sm:grid-cols-2 lg:grid-cols-4">
             {[
               [Camera, "Upfront estimate", "From your photos"],
               [FileText, "Permit handled", "We pull it and book inspection"],
@@ -211,7 +211,7 @@ export function HomePage({ settings }: { settings: Settings }) {
             ].map(([Icon, title, body]) => {
               const I = Icon as typeof Camera;
               return (
-                <div key={String(title)} className="flex items-start gap-3 bg-white px-4 py-6 sm:px-6">
+                <div key={String(title)} className="flex items-start gap-3 bg-white px-4 py-5 sm:px-6 sm:py-6">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-tint text-blue">
                     <I className="h-5 w-5" aria-hidden />
                   </span>
@@ -355,7 +355,7 @@ export function HomePage({ settings }: { settings: Settings }) {
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <SectionHead
               eyebrow="Every install"
-              title="No surprise add-ons for the basics."
+              title="The basics are always included."
               body="Every level in your estimate comes with the parts and paperwork a California install needs."
             />
             <ul className="grid gap-3 sm:grid-cols-2">
