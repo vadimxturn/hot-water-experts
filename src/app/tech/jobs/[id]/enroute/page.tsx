@@ -18,11 +18,11 @@ export default async function EnRoutePage({ params }: { params: Promise<{ id: st
     <div className="px-4 py-4">
       <Link href={`/tech/jobs/${job.id}`} className="text-sm text-slate">Back to the job</Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="font-sans text-2xl font-semibold">On the way</h1>
+        <h1 className="text-[26px] leading-tight">On the way</h1>
         <SampleChip />
       </div>
       <p className="text-sm text-slate">{bundle.customer.name} · {bundle.property.address}</p>
-      <div className="mt-4 overflow-hidden rounded-3xl bg-white">
+      <div className="mt-4 overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-card)]">
         <RouteMap className="h-52 w-full" minutes={job.etaMin || 10} homeLabel="Home" techLabel={tech?.firstName || "Tech"} />
         <div className="grid grid-cols-2 gap-2 p-4">
           <div>

@@ -12,7 +12,7 @@ export default async function LeadsPage() {
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h1 className="font-sans text-xl font-semibold">Leads</h1>
-          <p className="text-sm text-[#71717a]">New requests from the estimate funnel. Lead and Quoted sync to GoHighLevel when the webhook is set. <SampleChip /></p>
+          <p className="text-sm text-slate">New requests from the estimate funnel. Lead and Quoted sync to GoHighLevel when the webhook is set. <SampleChip /></p>
         </div>
       </div>
       <LeadsInbox leads={leads} />

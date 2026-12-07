@@ -46,10 +46,10 @@ export function PipelineBoard({
   return (
     <div>
       <div className="mb-3 flex flex-wrap gap-2">
-        <select value={tech} onChange={(event) => setTech(event.target.value)} className="h-8 rounded-md border border-[#e4e4e7] bg-white px-2 text-sm" aria-label="Tech">
+        <select value={tech} onChange={(event) => setTech(event.target.value)} className="h-8 rounded-md border border-line bg-white px-2 text-sm" aria-label="Tech">
           {techs.map((item) => <option key={item}>{item}</option>)}
         </select>
-        <select value={city} onChange={(event) => setCity(event.target.value)} className="h-8 rounded-md border border-[#e4e4e7] bg-white px-2 text-sm" aria-label="City">
+        <select value={city} onChange={(event) => setCity(event.target.value)} className="h-8 rounded-md border border-line bg-white px-2 text-sm" aria-label="City">
           {cities.map((item) => <option key={item}>{item}</option>)}
         </select>
       </div>
@@ -61,7 +61,7 @@ export function PipelineBoard({
           return (
             <div
               key={column.key}
-              className="min-h-64 rounded-[10px] bg-[#f4f4f5] p-2"
+              className="min-h-64 rounded-[10px] bg-mist p-2"
               onDragOver={(event) => event.preventDefault()}
               onDrop={async (event) => {
                 const jobId = event.dataTransfer.getData("text/job");
@@ -70,43 +70,43 @@ export function PipelineBoard({
                 router.refresh();
               }}
             >
-              <p className="px-1 text-sm font-medium">{column.label} <span className="text-[#71717a]">{cards.length}</span></p>
+              <p className="px-1 text-sm font-medium">{column.label} <span className="text-slate">{cards.length}</span></p>
               <ul className="mt-2 space-y-2">
                 {cards.slice(0, 4).map((card) => (
                   <li key={card.id}>
                     {"stage" in card ? (
-                      <article draggable onDragStart={(event) => event.dataTransfer.setData("text/job", card.id)} className="cursor-grab rounded-[10px] border border-[#e9e9ec] bg-white p-3">
+                      <article draggable onDragStart={(event) => event.dataTransfer.setData("text/job", card.id)} className="cursor-grab rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-3">
                         <Link href={`/admin/jobs/${card.id}`} className="text-sm font-medium">{card.name}</Link>
-                        <p className="text-[11px] text-[#71717a]">{card.id}</p>
+                        <p className="text-[11px] text-slate">{card.id}</p>
                         <p className="mt-1 text-xs">{card.summary}</p>
                         <div className="mt-2 flex items-center justify-between">
-                          <span className="text-[11px] text-[#71717a]">{card.tech} {card.date}</span>
+                          <span className="text-[11px] text-slate">{card.tech} {card.date}</span>
                           <Pill tone={card.side === "correction" ? "danger" : "accent"}>{card.subStatus}</Pill>
                         </div>
                         <div className="mt-2 flex gap-1">
                           {(["none", "on_hold", "cancelled", "correction"] as const).map((side) => (
-                            <button key={side} type="button" className="text-[10px] text-[#71717a] underline" onClick={async () => { await setSideAction(card.id, side); router.refresh(); }}>
+                            <button key={side} type="button" className="text-[10px] text-slate underline" onClick={async () => { await setSideAction(card.id, side); router.refresh(); }}>
                               {side === "none" ? "Clear tag" : side.replace("_", " ")}
                             </button>
                           ))}
                         </div>
                       </article>
                     ) : (
-                      <Link href="/admin/leads" className="block rounded-[10px] border border-[#e9e9ec] bg-white p-3">
+                      <Link href="/admin/leads" className="block rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-3">
                         <span className="text-sm font-medium">{card.name}</span>
-                        <span className="mt-1 block text-xs text-[#71717a]">{card.summary}</span>
+                        <span className="mt-1 block text-xs text-slate">{card.summary}</span>
                         {card.urgent && <span className="mt-1 block text-[11px] text-danger">Urgent</span>}
                       </Link>
                     )}
                   </li>
                 ))}
-                {cards.length > 4 && <li className="px-1 text-xs text-[#71717a]">+ {cards.length - 4} more</li>}
+                {cards.length > 4 && <li className="px-1 text-xs text-slate">+ {cards.length - 4} more</li>}
               </ul>
             </div>
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-[#71717a]">Drag a job card to move its stage. Lead and Quoted stay in GoHighLevel until someone books. Side tags: On hold, Cancelled, Correction.</p>
+      <p className="mt-3 text-xs text-slate">Drag a job card to move its stage. Lead and Quoted stay in GoHighLevel until someone books. Side tags: On hold, Cancelled, Correction.</p>
     </div>
   );
 }

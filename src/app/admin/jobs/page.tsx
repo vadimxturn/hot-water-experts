@@ -12,10 +12,10 @@ export default async function JobsPage() {
   return (
     <div>
       <h1 className="font-sans text-xl font-semibold">Jobs</h1>
-      <p className="mb-4 text-sm text-[#71717a]">Every sample job in the office. Open one for the permit, texts, and price.</p>
-      <div className="overflow-hidden rounded-[10px] border border-[#e9e9ec] bg-white">
+      <p className="mb-4 text-sm text-slate">Every sample job in the office. Open one for the permit, texts, and price.</p>
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
         <table className="w-full text-left text-[13px]">
-          <thead className="bg-[#f4f4f5] text-xs text-[#71717a]">
+          <thead className="bg-mist text-xs text-slate">
             <tr>
               <th className="px-3 py-2 font-medium">Customer</th>
               <th className="px-3 py-2 font-medium">City</th>
@@ -28,10 +28,10 @@ export default async function JobsPage() {
             {jobs.map((job) => {
               const bundle = jobBundle(db, job);
               return (
-                <tr key={job.id} className="border-t border-[#f0f0f2] hover:bg-[#fafafa]">
+                <tr key={job.id} className="border-t border-mist hover:bg-mist">
                   <td className="px-3 py-2">
                     <Link href={`/admin/jobs/${job.id}`} className="font-medium">{bundle.customer.name}</Link>
-                    <span className="num block text-[11px] text-[#71717a]">{job.id}</span>
+                    <span className="num block text-[11px] text-slate">{job.id}</span>
                   </td>
                   <td className="px-3 py-2">{bundle.property.city}</td>
                   <td className="px-3 py-2"><Pill tone={jobTone(job)}>{jobStatusLabel(job)}</Pill></td>

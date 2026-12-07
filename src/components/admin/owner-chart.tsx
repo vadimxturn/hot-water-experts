@@ -8,7 +8,7 @@ export function OwnerChart({ charts }: { charts: ChartModel[] }) {
   const chart = charts.find((item) => item.id === active) ?? charts[0];
   if (!chart) return null;
   return (
-    <section className="rounded-[14px] border border-[#eceef2] bg-white px-5 py-5 sm:px-6 sm:py-[22px]">
+    <section className="rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] px-5 py-5 sm:px-6 sm:py-[22px]">
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Chart">
         {charts.map((item) => {
           const on = item.id === chart.id;
@@ -18,7 +18,7 @@ export function OwnerChart({ charts }: { charts: ChartModel[] }) {
               type="button"
               role="tab"
               aria-selected={on}
-              className={`inline-flex h-[30px] items-center rounded-full border border-[#e2e5eb] px-3 text-[12.5px] font-medium ${on ? "bg-[#f7f8fa] text-ink" : "bg-white text-[#6b7280]"}`}
+              className={`inline-flex h-[30px] items-center rounded-full border border-line px-3 text-[12.5px] font-medium ${on ? "bg-mist text-ink" : "bg-white text-slate"}`}
               onClick={() => setActive(item.id)}
             >
               {item.tab}
@@ -29,19 +29,19 @@ export function OwnerChart({ charts }: { charts: ChartModel[] }) {
       <div className="mt-[18px] flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-display text-[40px] font-light leading-none tracking-[-0.04em] text-ink">{chart.headline}</p>
-          <p className="mt-1.5 text-[13px] text-[#6b7280]">{chart.caption}</p>
+          <p className="mt-1.5 text-[13px] text-slate">{chart.caption}</p>
         </div>
         {chart.trend && <TrendMark trend={chart.trend} />}
       </div>
       <ChartSvg chart={chart} />
-      <div className="mt-2 flex gap-[18px] text-xs text-[#6b7280]">
+      <div className="mt-2 flex gap-[18px] text-xs text-slate">
         <span className="inline-flex items-center gap-1.5">
-          <i className="inline-block h-0.5 w-4 bg-[#367af4]" />
+          <i className="inline-block h-0.5 w-4 bg-blue" />
           {chart.primaryName}
         </span>
         {chart.secondaryName && (
           <span className="inline-flex items-center gap-1.5">
-            <i className="inline-block w-4 border-t-2 border-dashed border-[#9ca3af]" />
+            <i className="inline-block w-4 border-t-2 border-dashed border-muted" />
             {chart.secondaryName}
           </span>
         )}
@@ -53,8 +53,8 @@ export function OwnerChart({ charts }: { charts: ChartModel[] }) {
 function TrendMark({ trend }: { trend: { label: string; tone: "up" | "down" | "flat" } }) {
   const up = trend.tone === "up";
   const down = trend.tone === "down";
-  const color = up ? "text-[#15803d]" : down ? "text-[#b91c1c]" : "text-[#6b7280]";
-  const bubble = up ? "bg-[#ecfdf3] text-[#15803d]" : down ? "bg-[#fef2f2] text-[#b91c1c]" : "bg-[#f7f8fa] text-[#6b7280]";
+  const color = up ? "text-success" : down ? "text-danger" : "text-slate";
+  const bubble = up ? "bg-[#ecfdf3] text-success" : down ? "bg-[#fef2f2] text-danger" : "bg-mist text-slate";
   const mark = up ? "↑" : down ? "↓" : "·";
   return (
     <p className={`flex items-center gap-1.5 text-[12.5px] font-medium ${color}`}>

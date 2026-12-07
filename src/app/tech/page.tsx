@@ -15,17 +15,17 @@ export default async function TechTodayPage() {
   const next = jobs[0];
   const bundle = next ? jobBundle(db, next) : null;
   return (
-    <div className="px-4 py-4">
+    <div className="px-4 py-6">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs text-slate">{formatLongDate(today)}</p>
-          <h1 className="font-sans text-3xl font-semibold">Today <SampleChip /></h1>
+          <h1 className="text-3xl">Today <SampleChip /></h1>
         </div>
         <span className="grid h-10 w-10 place-items-center rounded-full text-sm text-white" style={{ background: tech?.color || "#367af4" }}>{tech?.initials}</span>
       </div>
       <p className="mt-1 text-sm text-slate">{jobs.length} stops · {tech?.van} · signed in as {session.name}</p>
       {next && bundle && (
-        <section className="mt-4 overflow-hidden rounded-3xl bg-white">
+        <section className="mt-4 overflow-hidden rounded-3xl border border-line bg-white shadow-[var(--shadow-card)]">
           <RouteMap className="h-40 w-full" minutes={next.etaMin} homeLabel={bundle.property.city} techLabel={tech?.firstName} />
           <div className="p-4">
             <div className="flex justify-between text-xs text-slate">
@@ -44,9 +44,9 @@ export default async function TechTodayPage() {
             </div>
             <p className="mt-2 text-center text-[11px] text-slate">Starts a sample GPS point and records the on-the-way text with a tracking link.</p>
             <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-              <a className="rounded-xl bg-mist py-2" href={`https://maps.google.com/?q=${encodeURIComponent(bundle.property.address)}`}>Navigate</a>
-              <a className="rounded-xl bg-mist py-2" href={`tel:${bundle.customer.phone}`}>Call</a>
-              <Link className="rounded-xl bg-mist py-2" href={`/tech/jobs/${next.id}`}>Details</Link>
+              <a className="rounded-xl bg-mist py-2.5 font-medium transition-colors hover:bg-tint hover:text-blue" href={`https://maps.google.com/?q=${encodeURIComponent(bundle.property.address)}`}>Navigate</a>
+              <a className="rounded-xl bg-mist py-2.5 font-medium transition-colors hover:bg-tint hover:text-blue" href={`tel:${bundle.customer.phone}`}>Call</a>
+              <Link className="rounded-xl bg-mist py-2.5 font-medium transition-colors hover:bg-tint hover:text-blue" href={`/tech/jobs/${next.id}`}>Details</Link>
             </div>
           </div>
         </section>
@@ -56,7 +56,7 @@ export default async function TechTodayPage() {
           const row = jobBundle(db, job);
           return (
             <li key={job.id}>
-              <Link href={`/tech/jobs/${job.id}`} className="block rounded-2xl bg-white p-3">
+              <Link href={`/tech/jobs/${job.id}`} className="block rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-3">
                 <span className="text-xs text-slate">{job.visitDate === today ? job.visitWindow : job.window}</span>
                 <span className="block font-medium">{row.customer.name}</span>
                 <span className="text-xs text-slate">{row.property.city} · {job.summary}</span>

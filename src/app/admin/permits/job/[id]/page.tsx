@@ -41,7 +41,7 @@ export default async function PermitJobPage({ params }: { params: Promise<{ id: 
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-sans text-xl font-semibold">Permit tracker · {job.id}</h1>
-          <p className="text-sm text-[#71717a]">{customer.name} · {property.address} · {job.summary} <SampleChip /></p>
+          <p className="text-sm text-slate">{customer.name} · {property.address} · {job.summary} <SampleChip /></p>
         </div>
         <a href={jurisdiction?.portalUrl} target="_blank" rel="noreferrer" className="office-btn office-btn-secondary">Open portal</a>
       </div>
@@ -55,14 +55,14 @@ export default async function PermitJobPage({ params }: { params: Promise<{ id: 
       </Card>
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.7fr]">
         <Card>
-          <p className="mb-3 text-sm text-[#71717a]">{done} of {steps.length} steps · {jurisdiction?.name}</p>
+          <p className="mb-3 text-sm text-slate">{done} of {steps.length} steps · {jurisdiction?.name}</p>
           <ol className="space-y-3">
             {steps.map((step) => (
               <li key={step.n} className="flex gap-3">
-                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] ${step.state === "done" ? "bg-emerald-500 text-white" : step.state === "current" ? "bg-ink text-white" : "bg-[#f4f4f5] text-[#71717a]"}`}>{step.n}</span>
+                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] ${step.state === "done" ? "bg-emerald-500 text-white" : step.state === "current" ? "bg-ink text-white" : "bg-mist text-slate"}`}>{step.n}</span>
                 <div>
                   <p className="text-sm font-medium">{step.title}</p>
-                  <p className="text-xs text-[#71717a]">{step.detail} {"date" in step && step.date ? `· ${step.date}` : ""}</p>
+                  <p className="text-xs text-slate">{step.detail} {"date" in step && step.date ? `· ${step.date}` : ""}</p>
                   {step.state === "current" && <Pill tone="accent">In progress</Pill>}
                 </div>
               </li>
@@ -73,7 +73,7 @@ export default async function PermitJobPage({ params }: { params: Promise<{ id: 
             <form action={setPermitStatusAction.bind(null, job.id, "submitted")}><button className="office-btn office-btn-secondary" type="submit">Mark submitted</button></form>
             <form action={setPermitStatusAction.bind(null, job.id, "issued")}><button className="office-btn office-btn-primary" type="submit">Mark issued</button></form>
           </div>
-          <p className="mt-2 text-xs text-[#71717a]">These buttons record a status a person already completed in the city portal. They do not submit the permit.</p>
+          <p className="mt-2 text-xs text-slate">These buttons record a status a person already completed in the city portal. They do not submit the permit.</p>
         </Card>
         <div className="space-y-4">
           <Card>
@@ -91,7 +91,7 @@ export default async function PermitJobPage({ params }: { params: Promise<{ id: 
                   <span className={doc.status === "missing" ? "text-amber-700" : "text-emerald-700"}>{doc.status}</span>
                 </li>
               ))}
-              {permit.docs.length === 0 && <li className="text-[#71717a]">Packet not built yet.</li>}
+              {permit.docs.length === 0 && <li className="text-slate">Packet not built yet.</li>}
             </ul>
             <Link href={`/admin/permits/${job.id}/packet`} className="office-btn office-btn-secondary mt-3">Review pre-fill</Link>
           </Card>

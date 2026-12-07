@@ -34,7 +34,7 @@ export default async function PipelinePage() {
   return (
     <div>
       <h1 className="font-sans text-xl font-semibold">Pipeline</h1>
-      <p className="mb-4 text-sm text-[#71717a]">Lead and Quoted sync from the funnel. Later stages live here. <SampleChip /></p>
+      <p className="mb-4 text-sm text-slate">Lead and Quoted sync from the funnel. Later stages live here. <SampleChip /></p>
       <PipelineBoard leads={leads} jobs={jobs} />
     </div>
   );

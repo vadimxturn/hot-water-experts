@@ -8,7 +8,7 @@ export default async function TechProfile() {
   const tech = db.techs.find((row) => row.id === techId);
   return (
     <div className="px-4 py-4">
-      <h1 className="font-sans text-2xl font-semibold">{tech?.name || session.name}</h1>
+      <h1 className="text-[26px] leading-tight">{tech?.name || session.name}</h1>
       <p className="mt-2 text-sm text-slate">{tech?.bio}</p>
       <p className="mt-3 text-sm">{tech?.licenses.join(", ")}</p>
       <p className="text-sm">{tech?.van}</p>

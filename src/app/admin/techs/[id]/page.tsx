@@ -26,8 +26,8 @@ export default async function TechProfilePage({ params }: { params: Promise<{ id
       <Card>
         <h2 className="text-sm font-semibold">Home base</h2>
         <p className="mt-2 text-sm">{tech.homeBase}</p>
-        <p className="text-sm text-[#71717a]">{tech.van}</p>
-        <p className="mt-4 text-xs text-[#71717a]">Availability blocks are the office hours in Settings. A per-day off switch can be added when real schedules exist.</p>
+        <p className="text-sm text-slate">{tech.van}</p>
+        <p className="mt-4 text-xs text-slate">Availability blocks are the office hours in Settings. A per-day off switch can be added when real schedules exist.</p>
       </Card>
     </div>
   );

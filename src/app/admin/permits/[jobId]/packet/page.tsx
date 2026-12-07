@@ -30,23 +30,23 @@ export default async function PacketPage({ params }: { params: Promise<{ jobId: 
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-sans text-xl font-semibold">Permit packet review</h1>
-          <p className="text-sm text-[#71717a]">{job.id} · {customer.name} · {job.summary} <SampleChip /></p>
+          <p className="text-sm text-slate">{job.id} · {customer.name} · {job.summary} <SampleChip /></p>
         </div>
         <a href={jurisdiction?.portalUrl} className="office-btn office-btn-primary" target="_blank" rel="noreferrer">Open portal to sign, submit, and pay</a>
       </div>
-      <p className="mb-4 text-sm text-[#71717a]">The app pre-fills the packet. A person reviews it, signs the declaration in the city portal, and pays. Nothing here is submitted on its own.</p>
+      <p className="mb-4 text-sm text-slate">The app pre-fills the packet. A person reviews it, signs the declaration in the city portal, and pays. Nothing here is submitted on its own.</p>
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.7fr]">
         <Card className="p-0">
           <table className="w-full text-left text-[13px]">
-            <thead className="bg-[#f7f7f8] text-xs text-[#71717a]">
+            <thead className="bg-mist text-xs text-slate">
               <tr><th className="px-4 py-2">Field</th><th className="px-4 py-2">Pre-filled value</th><th className="px-4 py-2">Source</th><th className="px-4 py-2">Check</th></tr>
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row[0]} className="border-t border-[#f4f4f5]">
+                <tr key={row[0]} className="border-t border-mist">
                   <td className="px-4 py-2">{row[0]}</td>
                   <td className="px-4 py-2">{row[1]}</td>
-                  <td className="px-4 py-2 text-[#71717a]">{row[2]}</td>
+                  <td className="px-4 py-2 text-slate">{row[2]}</td>
                   <td className="px-4 py-2"><Pill tone={row[3] === "Verified" ? "success" : row[3] === "Missing" ? "danger" : "warning"}>{row[3]}</Pill></td>
                 </tr>
               ))}
@@ -66,14 +66,14 @@ export default async function PacketPage({ params }: { params: Promise<{ jobId: 
           </Card>
           <Card>
             <h2 className="text-sm font-semibold">Submit in the portal</h2>
-            <ol className="mt-2 list-decimal space-y-1 pl-4 text-sm text-[#3f3f46]">
+            <ol className="mt-2 list-decimal space-y-1 pl-4 text-sm text-graphite">
               <li>Open {jurisdiction?.portal || "the portal"} in your own logged-in browser.</li>
               <li>Copy the checked fields. The helper stops before the declaration, Submit, and Pay.</li>
               <li>You review, tick the certification, submit, and pay with the company card.</li>
               <li>Status comes back from the portal email to {business.permitsEmail}.</li>
             </ol>
             {panelMissing && <p className="mt-3 text-xs text-amber-800">Panel rating is blank. Fix it before a heat pump permit, or the portal field stays empty.</p>}
-            <p className="mt-3 text-xs text-[#71717a]">Permitio is an optional overflow filing service ($25 to $100 per permit, vendor figure). It is not connected.</p>
+            <p className="mt-3 text-xs text-slate">Permitio is an optional overflow filing service ($25 to $100 per permit, vendor figure). It is not connected.</p>
           </Card>
         </div>
       </div>

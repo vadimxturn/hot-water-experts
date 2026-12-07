@@ -20,14 +20,14 @@ export default async function TechJobPage({ params }: { params: Promise<{ id: st
     <div className="px-4 py-4">
       <Link href="/tech" className="text-sm text-slate">Back</Link>
       <div className="mt-2 flex items-center justify-between">
-        <h1 className="font-sans text-2xl font-semibold">{bundle.customer.name}</h1>
+        <h1 className="text-[26px] leading-tight">{bundle.customer.name}</h1>
         <SampleChip />
       </div>
       <p className="text-sm text-slate">{job.id} · {bundle.property.address}</p>
       <p className="mt-1 text-sm">{job.summary} · {job.window}</p>
       <p className="mt-1 text-xs text-slate">Access: {bundle.property.access}{bundle.property.gateCode ? ` · Gate ${bundle.property.gateCode}` : ""}</p>
 
-      <section className="mt-4 rounded-3xl bg-white p-4">
+      <section className="mt-4 rounded-3xl border border-line bg-white shadow-[var(--shadow-card)] p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">Install photos</h2>
           <span className="text-xs text-slate">{done} of {required}</span>

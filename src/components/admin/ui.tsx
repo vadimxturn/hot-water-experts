@@ -50,5 +50,5 @@ export function jobStatusLabel(job: Job) {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-[10px] border border-[#e9e9ec] bg-white p-5 ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-5 ${className}`}>{children}</section>;
 }

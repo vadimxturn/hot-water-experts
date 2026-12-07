@@ -64,13 +64,13 @@ export function RadialMix({ slices, total }: { slices: MixSlice[]; total: string
           ))}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="text-xs font-medium text-[#6b7280]">Revenue by job type</p>
+          <p className="text-xs font-medium text-slate">Revenue by job type</p>
           <p className="mt-1 font-display text-[32px] font-light leading-none tracking-[-0.04em] text-ink">{total}</p>
         </div>
       </div>
       <ul className="mt-2 w-full">
         {slices.map((slice) => (
-          <li key={slice.id} className="flex items-center gap-2 border-b border-dotted border-[#e2e5eb] py-1.5 text-[12.5px] text-[#6b7280] last:border-b-0">
+          <li key={slice.id} className="flex items-center gap-2 border-b border-dotted border-line py-1.5 text-[12.5px] text-slate last:border-b-0">
             <i className="h-2 w-2 shrink-0 rounded-full" style={{ background: slice.color }} />
             <span>{slice.label}</span>
             <span className="ml-auto font-medium text-ink tabular-nums">{slice.pct}%</span>
@@ -87,7 +87,7 @@ export function SegmentMeter({ within, total }: { within: number; total: number 
   return (
     <div className="mt-4 flex h-9 gap-0.5" aria-hidden="true">
       {Array.from({ length: marks }, (_, index) => (
-        <span key={index} className={`min-w-0 flex-1 rounded-[1px] ${index < on ? "bg-[#367af4]" : "bg-[#e5e7eb]"}`} />
+        <span key={index} className={`min-w-0 flex-1 rounded-[1px] ${index < on ? "bg-blue" : "bg-line"}`} />
       ))}
     </div>
   );

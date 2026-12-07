@@ -17,9 +17,9 @@ export default async function ReportsPage() {
   return (
     <div>
       <h1 className="font-sans text-xl font-semibold">Reports <SampleChip /></h1>
-      <p className="mb-4 text-sm text-[#71717a]">Office counts from the sample file. These are not public marketing stats.</p>
+      <p className="mb-4 text-sm text-slate">Office counts from the sample file. These are not public marketing stats.</p>
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-[10px] border border-[#e9e9ec] bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-5">
           <h2 className="text-sm font-semibold">Jobs by stage</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {Object.entries(counts).filter(([key]) => key !== "open").map(([key, value]) => (
@@ -27,7 +27,7 @@ export default async function ReportsPage() {
             ))}
           </ul>
         </section>
-        <section className="rounded-[10px] border border-[#e9e9ec] bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-5">
           <h2 className="text-sm font-semibold">Jobs by city</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {[...byCity.entries()].map(([city, count]) => (
@@ -35,12 +35,12 @@ export default async function ReportsPage() {
             ))}
           </ul>
         </section>
-        <section className="rounded-[10px] border border-[#e9e9ec] bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-5">
           <h2 className="text-sm font-semibold">Deposits recorded</h2>
           <p className="num mt-2 text-3xl font-semibold">{money(booked)}</p>
-          <p className="text-xs text-[#71717a]">Demo ledger. Not a Stripe balance.</p>
+          <p className="text-xs text-slate">Demo ledger. Not a Stripe balance.</p>
         </section>
-        <section className="rounded-[10px] border border-[#e9e9ec] bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] p-5">
           <h2 className="text-sm font-semibold">Leads</h2>
           <p className="mt-2 text-sm">{db.leads.length} in the inbox, including quotes that are not booked.</p>
           <p className="text-sm">{db.leads.filter((lead) => lead.smsConsent).length} with SMS consent.</p>

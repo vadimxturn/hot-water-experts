@@ -16,11 +16,11 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
     <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
       <div>
         <h1 className="font-sans text-xl font-semibold">{customer.name} <SampleChip /></h1>
-        <p className="text-sm text-[#71717a]">{customer.phone} · {customer.email}</p>
+        <p className="text-sm text-slate">{customer.phone} · {customer.email}</p>
         <Card className="mt-4">
           <h2 className="text-sm font-semibold">Properties</h2>
           {properties.map((property) => (
-            <p key={property.id} className="mt-2 text-sm">{property.address}<br /><span className="text-[#71717a]">APN {property.apn} · {property.utility} · {property.access}</span></p>
+            <p key={property.id} className="mt-2 text-sm">{property.address}<br /><span className="text-slate">APN {property.apn} · {property.utility} · {property.access}</span></p>
           ))}
         </Card>
         <Card className="mt-4">
@@ -34,7 +34,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       </div>
       <Card>
         <h2 className="text-sm font-semibold">Messages</h2>
-        <ul className="mt-2 space-y-2 text-xs text-[#71717a]">
+        <ul className="mt-2 space-y-2 text-xs text-slate">
           {messages.length === 0 && <li>No messages yet.</li>}
           {messages.map((message) => <li key={message.id}>{formatDateTime(message.at)} · {message.status}<br />{message.body}</li>)}
         </ul>
