@@ -1,24 +1,20 @@
 import Link from "next/link";
 import { CalendarPreview, type DaySlot } from "@/components/install-calendar";
-import { ArrowRight, Menu, MapPin, CalendarCheck, Camera, Clock3, ShieldCheck } from "lucide-react";
+import { ArrowRight, CreditCard, CalendarDays, MapPin, CalendarCheck, Camera, Clock3, ShieldCheck } from "lucide-react";
 import { business } from "@/config/business";
 import { heaterImages, media } from "@/config/media";
-import { money } from "@/lib/format";
-import { heroExample, policyLine, startingRanges } from "@/lib/pricing";
+import { SiteHeader } from "./site-header";
+import { money, range } from "@/lib/format";
+import { quoteFor, policyLine, startingRanges } from "@/lib/pricing";
 import type { Settings } from "@/lib/types";
 import { Logo } from "@/components/brand";
 import { FaqList } from "./faq";
 
-const nav = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#heaters", label: "Water heaters" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#schedule", label: "Availability" },
-  { href: "/#faq", label: "FAQ" },
-];
+import { nav } from "./navigation";
 
 export function HomePage({ settings, days }: { settings: Settings; days: DaySlot[] }) {
-  const hero = heroExample(settings.priceBook);
+  const sample = quoteFor(settings, { currentType: "gas_tank", people: "3-4", location: "garage", nextType: "same" });
+  const deposit = money(settings.depositAmount);
   const electric = settings.priceBook.find((item) => item.key === "electric_tank_50")?.good?.low;
   const starts = startingRanges(settings.priceBook);
   const policy = policyLine(settings.priceConfirmedOnSite);
@@ -44,8 +40,8 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
       a: `Yes. A tank to tankless switch is a conversion, not a same-type swap. It often needs a larger gas line and new venting. Estimates start from ${money(starts.tanklessFrom)}. Your photos tighten the range.`,
     },
     {
-      q: "How does the $100 deposit work?",
-      a: "The $100 is credited at install. It is refundable with 24 or more hours' notice. It holds the arrival window you pick. Only the deposit is due when you book.",
+      q: `How does the ${deposit} deposit work?`,
+      a: `Your ${deposit} deposit holds your arrival window and goes toward the installation cost. It’s refundable with at least 24 hours’ notice.`,
     },
     {
       q: "Is the estimate my final price?",
@@ -56,47 +52,22 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
   ];
 
   return (
-    <div className="bg-white text-[#121619] [--color-blue:#387BF2] [--color-ink:#121619] [&_.btn-pill-blue]:bg-[#387BF2] [&_.btn-pill-blue:hover]:bg-[#205ed0]">
+    <div className="bg-white pt-2 text-[#121619] sm:pt-4 [&_.btn-pill]:rounded-xl [&_h2]:tracking-[-0.035em] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-blue [--color-blue:#387BF2] [--color-ink:#121619] [&_.btn-pill-blue]:bg-[#387BF2] [&_.btn-pill-blue:hover]:bg-[#205ed0]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 lg:h-20 max-w-6xl items-center justify-between gap-2 px-4">
-          <Link href="/" aria-label="Hot Water Experts home">
-            <Logo className="h-6 w-auto sm:h-10" />
-          </Link>
-          <nav className="hidden items-center gap-7 text-sm text-graphite lg:flex">
-            {nav.map((item) => (
-              <a key={item.href} href={item.href} className="hover:text-ink">
-                {item.label}
-              </a>
-            ))}
-          </nav>
-          <Link href="/estimate" className="btn-pill btn-pill-ink ml-auto h-10 shrink-0 px-3! text-sm! lg:ml-0 lg:h-11 lg:px-5!">
-            Get my price <ArrowRight size={16} className="hidden sm:block" />
-          </Link>
-          <details className="lg:hidden">
-          <summary aria-label="Navigation menu" className="grid size-9 cursor-pointer list-none place-items-center"><Menu size={22} /></summary>
-          <div className="absolute inset-x-0 top-full flex flex-col gap-4 border-t border-line bg-white p-5 text-sm shadow-lg">
-            {nav.map((item) => (
-              <a key={item.href} href={item.href}>
-                {item.label}
-              </a>
-            ))}
-          </div>
-          </details>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main id="main">
-        <section className="relative isolate overflow-hidden bg-[#081316] text-white">
-          <div className="relative -z-10 h-[clamp(290px,81vw,420px)] md:absolute md:inset-0 md:h-full">
+      <main id="main" className="-mt-[72px] sm:-mt-24">
+        <section className="relative isolate overflow-hidden bg-[#081316] pt-14 md:pt-0 text-white">
+          <div aria-hidden className="absolute inset-x-0 top-0 -z-20 h-28 scale-110 bg-cover bg-right-top blur-md md:hidden" style={{ backgroundImage: "url(/photos/waterfall.webp)" }} />
+          <div className="relative -z-10 h-[clamp(290px,81vw,420px)] md:absolute md:inset-x-0 md:bottom-0 md:h-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/photos/waterfall.webp" alt="Hot Water Experts tankless water heater in front of a forest waterfall" fetchPriority="high"
-              className="h-full w-full object-cover object-[94%_center] md:object-[70%_center] lg:object-[65%_center]" />
+              className="h-full w-full object-cover object-[94%_center] md:object-[74%_center] lg:object-[68%_center] 2xl:object-[center_32%]" />
             <div className="absolute inset-0 bg-[linear-gradient(0deg,#081316_0%,transparent_27%)] md:bg-[linear-gradient(90deg,rgba(6,14,19,.85),rgba(6,14,19,.55)_39%,transparent_67%)]" />
           </div>
-          <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 pb-10 max-md:-mt-4 md:min-h-[clamp(510px,43vw,810px)] md:px-4 md:py-16">
+          <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 pb-10 max-md:-mt-4 md:min-h-[max(650px,46vw)] md:px-8 md:pt-32 md:pb-14 xl:px-4">
             <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase sm:text-xs">
               <MapPin size={16} className="text-[#74aaff]" /> Greater Sacramento
             </p>
@@ -105,13 +76,13 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
               <span className="font-serif font-normal tracking-[-0.045em] italic">On your schedule.</span>
             </h1>
             <p className="mt-5 max-w-md text-base leading-7 text-white/90 md:max-w-[44%] lg:text-lg">
-              Get an instant water heater replacement estimate, compare your options and choose an installation time online.
+              Compare water heater replacement prices, get an instant estimate and book your installation online.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-6">
-              <Link href="/estimate" className="btn-pill btn-pill-blue h-14 px-6! text-base! font-semibold! max-sm:w-full">
-                Get my instant estimate <ArrowRight size={18} />
+            <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-6 md:max-lg:max-w-[45%] md:max-lg:gap-3">
+              <Link href="/estimate" className="btn-pill btn-pill-blue h-14 px-6! text-base! font-semibold! max-sm:w-full bg-[#215fd5]! hover:bg-[#174aae]!">
+                Get my estimate <ArrowRight size={18} />
               </Link>
-              <a href="#schedule" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold hover:underline max-sm:w-full md:min-h-14 md:border md:border-white/50 md:bg-black/40 md:px-4 md:backdrop-blur-sm">
+              <a href="#schedule" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold hover:underline max-sm:w-full md:min-h-14 md:border md:border-white/50 md:bg-black/40 md:px-4 md:backdrop-blur-sm">
                 <CalendarCheck size={18} /> See availability
               </a>
             </div>
@@ -122,7 +93,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-5 px-4 py-8 lg:grid-cols-4">
             {[
               [Camera, "Upfront estimate", "From your photos"],
-              [ShieldCheck, "$100 refundable deposit", "Credited at install"],
+              [ShieldCheck, `${deposit} refundable deposit`, "Credited at install"],
               [CalendarCheck, "Pick your install time", "Choose it online"],
               [Clock3, settings.priceConfirmedOnSite ? "Price confirmed on site" : "Set price upfront", settings.priceConfirmedOnSite ? "Before work starts" : "For the quoted scope"],
             ].map(([Icon, title, body]) => (
@@ -147,15 +118,15 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
               [heaterImages.tankless, "Wall-mounted tankless gas water heater", "Tankless", "Heats water on demand and saves floor space.", `From ${money(starts.tanklessFrom)}`],
               [heaterImages.heat_pump, "Hybrid heat pump water heater", "Heat pump", "Uses heat from the surrounding air to warm water.", `From ${money(starts.heatPumpFrom)}`],
             ].map(([src, alt, title, body, price]) => (
-              <article key={String(title)} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lg">
+              <article key={String(title)} className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-blue/50 hover:shadow-lg focus-within:ring-2 focus-within:ring-blue">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={String(src)} alt={String(alt)} loading="lazy" className="h-44 w-full bg-linear-to-b from-[#f8faff] to-[#eaf1fb] object-contain p-4 sm:h-64 sm:p-6" />
                 <div className="flex flex-1 flex-col p-3 sm:p-5">
                   <h3 className="font-sans text-base font-semibold tracking-normal sm:text-xl">{title}</h3>
                   <p className="mt-1 mb-5 text-sm leading-6 text-slate">{body}</p>
                   <p className="mt-auto border-t border-line pt-4 text-sm font-semibold text-ink sm:text-lg">{price}</p>
-                  <Link href="/estimate" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-deep sm:text-sm">
-                    See my estimate <ArrowRight size={16} className="max-[360px]:hidden" />
+                  <Link href="/estimate" className="after:absolute after:inset-0 mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-deep sm:text-sm">
+                    See my estimate<span className="sr-only"> for {title}</span> <ArrowRight size={16} className="transition-transform group-hover:translate-x-1 max-[360px]:hidden" />
                   </Link>
                 </div>
               </article>
@@ -168,60 +139,76 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
           </p>
         </section>
 
-        <section id="how" className="scroll-mt-24 bg-mist py-16">
-          <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-4xl">How it works.</h2>
-            <div className="mt-8 grid gap-4 md:grid-cols-4">
-              {[
-                ["1", "Tell us about your heater", "Choose your heater type, location and age.", media.sink],
-                ["2", "Snap your water heater", "A short photo checklist. We read the data plate for you.", media.tank],
-                ["3", "See your estimate", "Good, better, and best, each as an estimated range.", media.heatPump],
-                ["4", "Lock your date with $100", "Pick a time. Credited at install, refundable with 24+ hours' notice.", media.techWall],
-              ].map(([n, title, body, src]) => (
-                <article key={n} className="overflow-hidden rounded-3xl bg-white">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="h-36 w-full object-cover" />
-                  <div className="p-4">
-                    <p className="text-xs font-semibold tracking-wider text-blue-deep uppercase">Step 0{n}</p>
-                    <h3 className="mt-1 font-sans text-base font-semibold tracking-normal">{title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-slate">{body}</p>
-                  </div>
-                </article>
-              ))}
+        <section id="how" className="scroll-mt-24 bg-[#f4f7fb] py-14 md:py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-9 px-4 lg:grid-cols-2 lg:gap-20">
+            <div className="relative overflow-hidden rounded-3xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={media.tech} alt={media.techAlt} loading="lazy" className="aspect-[5/3] w-full object-cover lg:aspect-square" />
+              <details className="absolute inset-x-3 bottom-3 max-h-[90%] overflow-auto rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur sm:inset-x-6 sm:bottom-6">
+                <summary className="cursor-pointer text-sm font-semibold text-ink"><Camera size={18} className="mx-2 inline text-blue-deep" /> What photos should I take?</summary>
+                <p className="mt-3 text-sm leading-6 text-slate">Include the data plate, the whole heater and its surroundings, the vent, and the gas and water connections where visible.</p>
+              </details>
+            </div>
+            <div>
+              <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">HOW IT WORKS</p>
+              <h2 className="mt-3 text-4xl leading-tight sm:text-5xl">From estimate to installation.</h2>
+              <ol className="my-7 space-y-6">
+                {[
+                  ["Tell us about your heater", "Enter your ZIP code and choose your current heater. Add photos if you have them."],
+                  ["Compare your options", "See estimated installation costs and compare replacement types."],
+                  ["Choose your time", `Pick an arrival window and reserve it with a ${deposit} deposit, credited at installation.`],
+                ].map(([title, copy], index) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-white text-sm font-semibold text-blue-deep">0{index + 1}</span>
+                    <div><h3 className="font-semibold">{title}</h3><p className="mt-1 text-sm leading-6 text-slate">{copy}</p></div>
+                  </li>
+                ))}
+              </ol>
+              <Link href="/estimate" className="btn-pill btn-pill-blue h-12">Start my estimate <ArrowRight size={17} /></Link>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
-          <div className="relative overflow-hidden rounded-3xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={media.tech} alt={media.techAlt} loading="lazy" className="h-[420px] w-full object-cover" />
-            <p className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/95 px-4 py-3 text-sm">
-              Example data plate · Natural gas · 50 gal · 2014
-            </p>
-          </div>
+        <section id="pricing" className="mx-auto grid max-w-6xl scroll-mt-24 items-center gap-9 px-4 py-16 md:grid-cols-2 lg:gap-20 lg:py-24">
           <div>
-            <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">PHOTO ESTIMATE</p>
-            <h2 className="mt-2 text-4xl">What to photograph for your estimate.</h2>
-            <p className="mt-4 text-base leading-7 text-slate">
-              Your data plate tells us the fuel, size, and age. A few more photos show the venting, gas line, and water connections, so your estimate fits your setup.
-            </p>
-            <ul className="mt-4 space-y-2 text-sm">
-              <li>Data plate: fuel, size, age</li>
-              <li>Whole unit and its space</li>
-              <li>Vent, gas line, water connections</li>
-            </ul>
-            <Link href="/estimate" className="btn-pill btn-pill-blue mt-6">
-              Start with a photo
-            </Link>
+            <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">PRICING & PAYMENT</p>
+            <h2 className="mt-3 text-4xl leading-tight sm:text-5xl">What will it cost?</h2>
+            <p className="mt-4 max-w-md leading-7 text-slate">Your heater type, tank size and installation location help determine your estimate. Your booking deposit goes toward the total.</p>
+            <div className="mt-7 flex gap-4">
+              <CreditCard className="shrink-0 text-blue-deep" />
+              <div><h3 className="font-semibold">Pay at installation</h3><p className="mt-1 text-sm leading-6 text-slate">Pay the remaining balance by card or bank transfer once the work is complete.</p></div>
+            </div>
+            <div className="mt-5 flex gap-4">
+              <CalendarDays className="shrink-0 text-blue-deep" />
+              <div><h3 className="font-semibold">Explore monthly payments</h3><p className="mt-1 text-sm leading-6 text-slate">Try different rates and terms in the estimate calculator. Financing is subject to approval.</p></div>
+            </div>
           </div>
+          <article className="rounded-3xl border border-line bg-white p-5 shadow-[0_14px_60px_#0b203c0e] sm:p-8">
+            <div className="flex items-center gap-4 rounded-2xl bg-[#eef4ff] p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={heaterImages.gas_tank} alt="" loading="lazy" className="h-24 w-16 object-contain" />
+              <div><p className="text-xs font-medium text-blue-deep">Sample estimate</p>
+                <h3 className="mt-1 text-xl font-semibold">{sample.headline}</h3>
+                <p className="mt-1 text-sm text-slate">Garage installation</p>
+              </div>
+            </div>
+            <dl className="my-3 divide-y divide-line">
+              {sample.tiers.map((tier) => (
+                <div key={tier.tier} className="flex flex-wrap justify-between gap-2 py-4 text-sm sm:text-base">
+                  <dt>{tier.label}</dt><dd className="font-semibold tabular-nums">{range(tier.low, tier.high)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mb-5 text-xs leading-5 text-slate">{policy}</p>
+            <Link href="/estimate" className="btn-pill btn-pill-blue h-12 w-full">Get my own estimate <ArrowRight size={17} /></Link>
+          </article>
         </section>
 
-        <section id="schedule" className="scroll-mt-20 bg-[#121619] py-14 text-white sm:py-20">
+        <section id="schedule" className="scroll-mt-28 bg-linear-to-br from-[#101b28] to-[#121619] py-14 text-white sm:py-20">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <div>
               <CalendarCheck size={32} className="text-[#6fa5ff]" />
-              <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">When would you like us to arrive?</h2>
+              <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">Pick your installation date.</h2>
               <p className="mt-5 max-w-md leading-7 text-blue-100">
                 Choose an available day and arrival window. We’ll carry your selection into your estimate. Your time is reserved once you book.
               </p>
@@ -234,112 +221,43 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
-          <h2 className="text-4xl">Compare payment options.</h2>
-          <div className="mt-7 grid gap-4 md:grid-cols-2">
-            <article className="rounded-3xl border border-line p-7">
-              <h3 className="text-xl font-semibold">Pay at installation</h3>
-              <p className="mt-2 leading-6 text-slate">Pay the remaining balance by card or bank transfer when the job is complete.</p>
-            </article>
-            <article className="rounded-3xl bg-tint p-7">
-              <h3 className="text-xl font-semibold">Explore monthly payments</h3>
-              <p className="mt-2 leading-6 text-slate">Use the calculator in your estimate to try different rates and terms. Financing is subject to approval.</p>
-              <Link href="/estimate" className="mt-4 inline-flex items-center gap-2 font-medium text-blue-deep">Estimate my payment <ArrowRight size={16} /></Link>
-            </article>
+        <section id="faq" className="mx-auto grid max-w-6xl scroll-mt-24 gap-8 px-4 py-16 lg:grid-cols-[1fr_1.65fr] lg:py-24">
+          <div>
+            <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">FAQ</p>
+            <h2 className="mt-3 text-4xl leading-tight sm:text-5xl">Common questions.</h2>
           </div>
+          <FaqList items={faqs} />
         </section>
-
-        <section id="pricing" className="scroll-mt-24 bg-mist py-16">
-          <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-4xl">What’s in your estimate?</h2>
-            <p className="mt-3 text-slate">Sample installation · {hero.label} in a garage</p>
-            <div className="mt-8 grid gap-4 lg:grid-cols-3">
-              <article className="rounded-3xl bg-white p-5">
-                <p className="text-sm text-slate">Your photo readout</p>
-                <p className="mt-3 text-lg font-medium">Natural gas, 50 gal, 2014</p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={media.tank} alt="" className="mt-4 h-36 w-full rounded-2xl object-cover" />
-              </article>
-              <article className="rounded-3xl bg-white p-5">
-                <p className="text-sm text-slate">Your estimate, itemized</p>
-                <ul className="mt-3 space-y-2 text-sm">
-                  <li className="flex justify-between"><span>Good</span><span className="num">$1,895 to $2,365</span></li>
-                  <li className="flex justify-between"><span>Better</span><span className="num">$2,095 to $2,565</span></li>
-                  <li className="flex justify-between"><span>Best</span><span className="num">$2,395 to $2,590</span></li>
-                </ul>
-                <p className="mt-3 text-xs text-slate">{policy}</p>
-              </article>
-              <article className="overflow-hidden rounded-3xl bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={media.tech} alt={media.techAlt} className="h-40 w-full object-cover" />
-                <div className="p-5">
-                  <p className="text-sm text-slate">Your booking</p>
-                  <p className="mt-2 font-medium">Date, arrival window, $100 deposit</p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-16">
-          <h2 className="text-4xl">Questions, answered.</h2>
-          <div className="mt-6">
-            <FaqList items={faqs} />
-          </div>
-        </section>
-
-        <section className="relative overflow-hidden bg-[#121619] text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={media.techWall} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
-          <div className="absolute inset-0 bg-ink/70" />
-          <div className="relative mx-auto max-w-6xl px-4 py-20">
-            <p className="text-xs font-medium tracking-[0.14em] text-white/70">READY WHEN YOU ARE</p>
-            <h2 className="mt-2 max-w-xl text-4xl md:text-5xl">See your price before anyone visits.</h2>
-            <p className="mt-4 max-w-lg text-white/80">Instant estimate from photos. A $100 refundable deposit locks your install date.</p>
-            <Link href="/estimate" className="btn-pill btn-pill-white mt-6">
-              Get my instant estimate
-            </Link>
+        <section className="bg-[#215fd5] text-white">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12">
+            <h2 className="text-3xl sm:text-4xl">Ready to replace your water heater?</h2>
+            <Link href="/estimate" className="btn-pill btn-pill-white h-13">Get my estimate <ArrowRight size={18} /></Link>
           </div>
         </section>
       </main>
-
       <footer className="bg-[#121619] text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <Logo reversed className="h-9 w-auto" />
-            <p className="mt-4 text-sm text-white/70">{business.name}</p>
-            <p className="mt-2 text-sm text-white/70">{priceFoot}</p>
+        <div className="mx-auto max-w-6xl px-5 py-12">
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-[2fr_1fr_1fr]">
+            <div className="col-span-2 sm:col-span-1">
+              <Logo reversed className="h-9 w-auto" />
+              <p className="mt-5 flex items-center gap-2 text-sm text-white/80"><MapPin size={16} /> Greater Sacramento</p>
+              <p className="mt-3 max-w-sm text-xs leading-5 text-white/65">{priceFoot}</p>
+              {[business.phone, business.hours, business.address, business.license, business.serviceArea].filter((value) => value && !value.startsWith("[")).map((value) => <p key={value} className="mt-2 text-sm">{value}</p>)}
+            </div>
+            <nav aria-label="Footer" className="flex flex-col gap-3 text-sm text-white/80">
+              <h3 className="font-semibold text-white">Explore</h3>
+              {nav.map(({ href, label }) => <a key={href} href={href} className="hover:underline">{label}</a>)}
+            </nav>
+            <div className="flex flex-col gap-3 text-sm text-white/80">
+              <h3 className="font-semibold text-white">Get started</h3>
+              <Link href="/estimate">Instant estimate</Link>
+              <a href="#schedule">Check availability</a>
+              <Link href="/login">Staff sign in</Link>
+            </div>
           </div>
-          <div>
-            <p className="text-sm font-medium">Explore</p>
-            <ul className="mt-3 space-y-2 text-sm text-white/70">
-              {nav.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="text-sm font-medium">Get started</p>
-            <ul className="mt-3 space-y-2 text-sm text-white/70">
-              <li><Link href="/estimate">Instant estimate</Link></li>
-              <li><Link href="/estimate">Book an install</Link></li>
-              <li><Link href="/login">Staff sign in</Link></li>
-            </ul>
-          </div>
-          <div className="text-sm text-white/70">
-            {business.phone.startsWith("[") ? <p>Serving Greater Sacramento</p> : <>
-            <p>Phone: {business.phone}</p>
-            <p className="mt-1">Hours: {business.hours}</p>
-            <p className="mt-1">License: {business.license}</p>
-            <p className="mt-1">Service area: {business.serviceArea}</p>
-            <p className="mt-1">{business.address}</p>
-            </>}
-            <p className="mt-3 flex gap-4">
-              <Link href="/privacy">Privacy</Link>
-              <Link href="/terms">Terms</Link>
-            </p>
+          <div className="mt-10 flex flex-wrap gap-5 border-t border-white/15 pt-6 text-xs text-white/70">
+            <span className="mr-auto">© {new Date().getFullYear()} {business.name}</span>
+            <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
           </div>
         </div>
       </footer>

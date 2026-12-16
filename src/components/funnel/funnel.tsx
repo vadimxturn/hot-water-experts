@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarDays, Check, CreditCard, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, CreditCard, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -263,25 +263,25 @@ export function Funnel({
   }
 
   return (
-    <div className="min-h-dvh bg-[#e7e9ee] text-ink md:grid md:items-center md:bg-mist md:p-8">
+    <div className="min-h-dvh bg-[#f4f7fb] text-ink md:grid md:items-center md:p-8">
       <div className="mx-auto w-full max-w-[430px] md:max-w-2xl md:overflow-hidden md:rounded-3xl md:bg-white md:shadow-xl md:shadow-slate/10 md:ring-1 md:ring-line lg:grid lg:min-h-[620px] lg:max-w-[1120px] lg:grid-cols-[36%_1fr]">
         <EstimateProgress step={draft.step} />
-        <div className="flex min-h-dvh min-w-0 flex-col bg-[#f4f5f7] md:min-h-0 md:bg-white md:px-10 md:py-9 xl:px-16">
-          <header className="flex h-12 shrink-0 items-center justify-between px-3 md:h-10 md:px-0 md:[&>button]:bg-mist md:[&>a]:bg-mist">
+        <div className="flex min-h-dvh min-w-0 flex-col bg-[#f8faff] md:min-h-0 md:bg-white md:px-10 md:py-9 xl:px-16">
+          <header className="flex h-16 shrink-0 items-center justify-between px-3 md:h-10 md:px-0 md:[&>button]:bg-mist md:[&>a]:bg-mist">
             {draft.step === 1 ? (
-              <Link href="/" className="grid h-9 w-9 place-items-center rounded-full text-lg" aria-label="Back to home">
-                ←
+              <Link href="/" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-lg" aria-label="Back to home">
+                <ArrowLeft size={18} />
               </Link>
             ) : (
-              <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-lg" aria-label="Back" onClick={() => patch({ step: Math.max(1, draft.step - 1) })}>
-                ←
+              <button type="button" className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border border-line text-lg" aria-label="Back" onClick={() => patch({ step: Math.max(1, draft.step - 1) })}>
+                <ArrowLeft size={18} />
               </button>
             )}
             <Logo className="h-6 w-auto md:h-9" />
             <span className="w-12 text-right text-xs text-slate md:w-auto md:text-sm"><span className="hidden md:inline">Step </span>{draft.step} / 13</span>
           </header>
 
-          <div className="mt-5 hidden h-1 overflow-hidden rounded-full bg-line md:block">
+          <div className="mx-4 mb-4 h-1 shrink-0 overflow-hidden rounded-full bg-line md:mx-0 md:mt-5 md:mb-0">
             <div className="h-full rounded-full bg-blue transition-all" style={{ width: `${draft.step / 13 * 100}%` }} />
           </div>
           <div className="flex min-h-0 flex-1 flex-col px-4 md:justify-center md:px-0 md:pt-9 md:pb-7">
@@ -526,7 +526,7 @@ export function Funnel({
 
           <div className="shrink-0 px-4 pb-4 md:px-0 md:pb-1">
             {draft.error && <p className="mb-2 text-center text-xs text-danger">{draft.error}</p>}
-            <button type="button" disabled={!can} onClick={onPrimary} className="btn-pill btn-pill-blue h-12 w-full disabled:bg-slate/30 md:h-14 md:rounded-xl! md:text-base! md:font-semibold! md:enabled:cursor-pointer md:disabled:bg-slate/55! md:disabled:cursor-not-allowed">
+            <button type="button" disabled={!can} onClick={onPrimary} className="btn-pill btn-pill-blue h-12 w-full rounded-xl! enabled:bg-blue-deep! disabled:bg-slate/30 md:h-14 md:rounded-xl! md:text-base! md:font-semibold! md:enabled:cursor-pointer md:disabled:bg-slate/55! md:disabled:cursor-not-allowed">
               {draft.busy ? "Saving..." : buttonLabel}
               <ArrowRight aria-hidden size={19} className="hidden md:block" />
             </button>
@@ -535,7 +535,7 @@ export function Funnel({
                 {draft.photos.length ? "Continue" : "Continue without photos"}
               </button>
             )}
-            {draft.step === 13 && <p className="mt-1 text-center text-[11px] md:text-[13px] text-slate">Secure card payment</p>}
+            {draft.step === 13 && !saveOnly && <p className="mt-1 text-center text-[11px] md:text-[13px] text-slate">Secure card payment</p>}
           </div>
         </div>
       </div>

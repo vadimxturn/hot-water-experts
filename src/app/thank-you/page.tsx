@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/brand";
+import { SiteHeader } from "@/components/landing/site-header";
 import { business } from "@/config/business";
 import { formatLongDate, money, range } from "@/lib/format";
 import { getDb } from "@/lib/store";
@@ -19,10 +19,9 @@ export default async function ThankYouPage({
   const booked = Boolean(lead?.depositPaid && job);
 
   return (
-    <main className="min-h-dvh bg-[#f4f5f7] px-4 py-8 text-ink">
-      <div className="mx-auto w-full max-w-md">
-        <Logo className="mx-auto h-8 w-auto" />
-        <div className="mt-8 rounded-3xl bg-white p-6">
+    <div className="min-h-dvh bg-[#f4f7fb] px-2 pt-2 pb-16 sm:pt-4">
+      <SiteHeader />
+      <main className="mx-auto mt-8 max-w-xl rounded-3xl border border-line bg-white p-6 text-ink shadow-sm sm:mt-14 sm:p-10">
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-success">✓</div>
           <h1 className="mt-4 text-center font-sans text-3xl font-semibold tracking-[-0.02em]">
             {booked ? "You're booked." : "We have your estimate."}
@@ -61,7 +60,7 @@ export default async function ThankYouPage({
             </ul>
           </div>
           <div className="mt-5 flex flex-col gap-2">
-            {lead?.installDate && (
+            {booked && lead?.installDate && (
               <a href={`/api/calendar?lead=${lead.id}`} className="btn-pill btn-pill-ink">
                 Add to calendar
               </a>
@@ -79,11 +78,9 @@ export default async function ThankYouPage({
             <Link href="/privacy" className="underline">Privacy</Link>
             {" · "}
             <Link href="/terms" className="underline">Terms</Link>
-            {" · "}
-            {business.phone}
+            {!business.phone.startsWith("[") && <> · {business.phone}</>}
           </p>
-        </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
