@@ -1,5 +1,7 @@
 "use client";
 
+import { labelSituation } from "@/lib/pricing";
+
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDateTime, money } from "@/lib/format";
@@ -85,7 +87,7 @@ export function LeadsInbox({ leads }: { leads: Lead[] }) {
           </div>
           <h3 className="mt-5 text-xs font-medium text-[#71717a]">Funnel answers</h3>
           <div className="mt-2 grid gap-2 text-sm sm:grid-cols-2">
-            <p>Situation: {lead.situation || "Not answered"}</p>
+            <p>Situation: {labelSituation(lead.situation)}</p>
             <p>Current: {lead.currentType || "Not answered"}</p>
             <p>Wants: {lead.nextType || lead.summary}</p>
             <p>Where: {lead.location || "Not answered"}</p>

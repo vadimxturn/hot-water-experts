@@ -7,10 +7,10 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Instant estimate" };
 
 export default async function EstimatePage({ searchParams }: {
-  searchParams: Promise<{ date?: string; time?: string }>;
+  searchParams: Promise<{ date?: string; time?: string; issue?: string }>;
 }) {
   const db = await getDb();
-  const { date, time } = await searchParams;
+  const { date, time, issue } = await searchParams;
   return (
     <Funnel
       priceBook={db.settings.priceBook}
@@ -18,6 +18,7 @@ export default async function EstimatePage({ searchParams }: {
       deposit={db.settings.depositAmount}
       initialDate={date}
       initialTime={time}
+      initialIssue={issue}
       days={bookingDays(db)}
     />
   );

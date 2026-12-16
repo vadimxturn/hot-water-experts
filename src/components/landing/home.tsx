@@ -10,6 +10,8 @@ import type { Settings } from "@/lib/types";
 import { Logo } from "@/components/brand";
 import { FaqList } from "./faq";
 
+import { AlertTriangle, ChevronRight } from "lucide-react";
+import { heaterIssues } from "@/lib/heater-issues";
 import { nav } from "./navigation";
 
 export function HomePage({ settings, days }: { settings: Settings; days: DaySlot[] }) {
@@ -105,6 +107,46 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section id="problems" aria-labelledby="problem-title" className="scroll-mt-24 border-b border-line bg-[radial-gradient(ellipse_at_center,#ffe9dc_0%,#fff6f1_38%,#fafbfe_80%)] py-14 lg:py-20">
+          <div className="mx-auto max-w-6xl px-4">
+            <div className="mx-auto max-w-3xl text-center">
+              <p className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800">
+                <AlertTriangle size={15} aria-hidden /> Warning signs
+              </p>
+              <h2 id="problem-title" className="mt-4 text-balance text-4xl leading-tight sm:text-5xl">
+                What’s going on with <span className="text-[#c54219]">your water heater?</span>
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl leading-7 text-slate">
+                Choose what you’ve noticed, then enter your ZIP code to start a replacement estimate.
+              </p>
+            </div>
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-11 lg:grid-cols-[1fr_19%_1fr] lg:grid-rows-3 lg:gap-x-3 lg:gap-y-5">
+              <div aria-hidden className="relative hidden lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block">
+                <div className="absolute inset-x-[24%] bottom-0 h-3 rounded-full bg-black/25 blur-md" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={heaterImages.gas_tank} alt="" loading="lazy" className="absolute inset-0 h-full w-full scale-125 object-contain drop-shadow-xl" />
+              </div>
+              {heaterIssues.map(({ id, title, detail, position }) => (
+                <Link key={id} href={`/estimate?issue=${id}`}
+                  className="group flex items-center gap-3 rounded-2xl border border-orange-100 bg-white p-3 shadow-[0_4px_16px_#40220a05] transition hover:border-blue hover:shadow-md sm:min-h-32 lg:gap-4 lg:p-4">
+                  <span aria-hidden className="size-14 shrink-0 rounded-xl bg-cover lg:size-[72px]"
+                    style={{ backgroundImage: "url(/photos/symptoms.webp)", backgroundSize: "300% 200%", backgroundPosition: position }} />
+                  <span className="flex-1">
+                    <span className="block font-semibold tracking-tight text-ink group-hover:text-blue-deep xl:text-lg">{title}</span>
+                    <span className="mt-1 block text-sm leading-5 text-slate">{detail}</span>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-blue-deep transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              ))}
+            </div>
+            <div className="mt-9 text-center">
+              <a href="#heaters" className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-blue-deep hover:underline">
+                Just planning ahead? Compare water heaters <ArrowRight size={16} />
+              </a>
+            </div>
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { heaterIssues } from "./heater-issues";
 import type { Lead, PricePackage, Settings, TierKey } from "./types";
 import { includedInEveryLevel } from "./price-book";
 
@@ -193,11 +194,9 @@ export function labelNext(type?: string) {
 }
 
 export function labelSituation(value?: string) {
+  const issue = heaterIssues.find((item) => item.id === value);
+  if (issue) return issue.title;
   switch (value) {
-    case "no_hot_water":
-      return "No hot water";
-    case "leaking":
-      return "Leaking";
     case "getting_old":
       return "Getting old";
     case "upgrading":

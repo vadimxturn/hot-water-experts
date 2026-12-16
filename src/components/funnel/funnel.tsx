@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, CreditCard } from "lucide-r
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { heaterIssues } from "@/lib/heater-issues";
 import { business, photoSlots } from "@/config/business";
 import { AddressFields, PropertyReview, type PropertyState } from "./property-panel";
 import type { HomeFacts, Lookup } from "@/lib/property";
@@ -98,6 +99,7 @@ export function Funnel({
   deposit,
   initialDate,
   initialTime,
+  initialIssue,
   days,
 }: {
   priceBook: PricePackage[];
@@ -105,15 +107,18 @@ export function Funnel({
   deposit: number;
   initialDate?: string;
   initialTime?: string;
+  initialIssue?: string;
   days: DaySlot[];
 }) {
   const router = useRouter();
+  const [selectedIssue, setSelectedIssue] = useState(() => heaterIssues.find(({ id }) => initialIssue === id));
   const fileRef = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<Draft>(() => {
     const requested = days.find((day) => day.date === initialDate && available(day));
     const first = requested ?? days.find(available);
     return {
       ...empty,
+      situation: selectedIssue?.id,
       installDate: first?.date,
       window: requested?.slots.find((slot) => !slot.full && slot.window === initialTime)?.window,
     };
@@ -143,10 +148,10 @@ export function Funnel({
     : undefined;
   const sameLow = sameTypeQuote?.singleRange?.low ?? sameTypeQuote?.tiers[0]?.low;
   const starts = startingRanges(priceBook);
-  const [home, setHome] = useState<PropertyState>({ street: "", city: "Sacramento", zip: "" });
+  const [home, setHome] = useState<PropertyState>({ street: "", city: "Sacramento", zip: "", zipOnly: Boolean(selectedIssue) });
   const facts = home.result?.facts;
   const steps = Array.from({length: 13}, (_, index) => index + 1)
-    .filter((step) => !(step === 3 && facts?.heater) && !(step === 4 && facts?.location));
+    .filter((step) => !(step === 2 && selectedIssue) && !(step === 3 && facts?.heater) && !(step === 4 && facts?.location));
   const position = steps.indexOf(draft.step);
 
   function changeAddress(changes: Partial<PropertyState>) {
@@ -288,7 +293,7 @@ export function Funnel({
       if (!facts) { void lookup(); return; }
       const invalid = document.querySelector<HTMLInputElement>("#home-review input:invalid");
       if (invalid) { invalid.reportValidity(); return; }
-      void go(2, { currentType: facts.heater || undefined, location: facts.location || undefined,
+      void go(steps[1], { currentType: facts.heater || undefined, location: facts.location || undefined,
         bathrooms: facts.bathrooms ? Math.max(1, Math.min(6, Math.round(facts.bathrooms))) : draft.bathrooms });
       return;
     }
@@ -331,6 +336,15 @@ export function Funnel({
             {draft.step === 1 && (
               <Step title={home.result ? "Check your home details" : home.zipOnly ? "What’s your ZIP code?" : "Where’s the installation?"}
                 body={home.result ? "Correct any details before we use them for your estimate." : home.zipOnly ? undefined : "Check for past water heater permits and available home details."}>
+                {selectedIssue && (
+                  <div className="mb-4 flex items-center justify-between gap-3 rounded-xl bg-tint px-4 py-3 text-sm">
+                    <span><span className="block text-xs text-slate">Your concern</span><strong>{selectedIssue.title}</strong></span>
+                    <button type="button" className="cursor-pointer py-2 font-medium text-blue-deep hover:underline" onClick={() => {
+                      setSelectedIssue(undefined);
+                      patch({ situation: undefined });
+                    }}>Change</button>
+                  </div>
+                )}
                 {home.result ? (
                   <div id="home-review"><PropertyReview value={{ ...home, result: home.result }} edit={() => changeAddress({})} update={updateFacts} /></div>
                 ) : (
@@ -341,8 +355,7 @@ export function Funnel({
             {draft.step === 2 && (
               <Step title="What's going on?" body="Pick the closest match.">
                 <Choices value={draft.situation} onChange={(situation) => patch({ situation })} options={[
-                  ["no_hot_water", "No hot water", "Need it fixed fast"],
-                  ["leaking", "Leaking", "Water around the tank"],
+                  ...heaterIssues.map(({ id, title }) => [id, title, ""]),
                   ["getting_old", "Getting old", "Planning ahead"],
                   ["upgrading", "Upgrading", "Tankless or heat pump"],
                 ]} />
