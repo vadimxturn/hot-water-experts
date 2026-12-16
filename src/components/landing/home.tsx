@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarPreview, type DaySlot } from "@/components/install-calendar";
 import { ArrowRight, Menu, MapPin, CalendarCheck, Camera, Clock3, ShieldCheck } from "lucide-react";
 import { business } from "@/config/business";
-import { media } from "@/config/media";
+import { heaterImages, media } from "@/config/media";
 import { money } from "@/lib/format";
 import { heroExample, policyLine, startingRanges } from "@/lib/pricing";
 import type { Settings } from "@/lib/types";
@@ -19,6 +19,7 @@ const nav = [
 
 export function HomePage({ settings, days }: { settings: Settings; days: DaySlot[] }) {
   const hero = heroExample(settings.priceBook);
+  const electric = settings.priceBook.find((item) => item.key === "electric_tank_50")?.good?.low;
   const starts = startingRanges(settings.priceBook);
   const policy = policyLine(settings.priceConfirmedOnSite);
   const priceFoot = settings.priceConfirmedOnSite
@@ -139,21 +140,22 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
         <section id="heaters" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
           <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">WATER HEATERS</p>
           <h2 className="mt-2 text-4xl">Find the right water heater.</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {[
-              [media.tank, media.tankAlt, "Gas or electric tank", "Same-type swap. The fastest path back to hot water.", `From ${money(starts.same.low)}`],
-              [media.tankless, media.tanklessAlt, "Tankless", "Endless hot water, wall-mounted.", `From ${money(starts.tanklessFrom)}`],
-              [media.heatPump, media.heatPumpAlt, "Heat pump", "The most efficient option for electric homes.", `From ${money(starts.heatPumpFrom)}`],
+              [heaterImages.gas_tank, "Natural gas storage water heater", "Gas tank", "Stores hot water using a gas burner.", `From ${money(starts.same.low)}`],
+              [heaterImages.electric_tank, "Electric storage water heater", "Electric tank", "Heats stored water with electric elements.", electric != null ? `From ${money(electric)}` : "Request pricing"],
+              [heaterImages.tankless, "Wall-mounted tankless gas water heater", "Tankless", "Heats water on demand and saves floor space.", `From ${money(starts.tanklessFrom)}`],
+              [heaterImages.heat_pump, "Hybrid heat pump water heater", "Heat pump", "Uses heat from the surrounding air to warm water.", `From ${money(starts.heatPumpFrom)}`],
             ].map(([src, alt, title, body, price]) => (
               <article key={String(title)} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={String(src)} alt={String(alt)} loading="lazy" className="h-52 w-full object-cover" />
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
+                <img src={String(src)} alt={String(alt)} loading="lazy" className="h-44 w-full bg-linear-to-b from-[#f8faff] to-[#eaf1fb] object-contain p-4 sm:h-64 sm:p-6" />
+                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                  <h3 className="font-sans text-base font-semibold tracking-normal sm:text-xl">{title}</h3>
                   <p className="mt-1 mb-5 text-sm leading-6 text-slate">{body}</p>
-                  <p className="mt-auto border-t border-line pt-4 text-xl font-semibold text-ink">{price} est.</p>
-                  <Link href="/estimate" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-blue-deep">
-                    See my estimate <ArrowRight size={16} />
+                  <p className="mt-auto border-t border-line pt-4 text-sm font-semibold text-ink sm:text-lg">{price}</p>
+                  <Link href="/estimate" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-deep sm:text-sm">
+                    See my estimate <ArrowRight size={16} className="max-[360px]:hidden" />
                   </Link>
                 </div>
               </article>

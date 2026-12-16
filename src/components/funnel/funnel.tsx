@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { business, photoSlots } from "@/config/business";
 import { lookupZip } from "@/config/service-area";
 import { Logo } from "@/components/brand";
-import { media } from "@/config/media";
+import { heaterImages, media } from "@/config/media";
 import { formatLongDate, money, range } from "@/lib/format";
 import { labelLocation, policyLine, quoteFor, startingRanges } from "@/lib/pricing";
 import type { PricePackage, TierKey } from "@/lib/types";
@@ -136,6 +136,11 @@ export function Funnel({
   const selectedPrice = quote.singleRange ?? quote.tiers.find(
     (item) => item.tier === (draft.tier || quote.recommended),
   );
+  const currentImage = heaterImages[draft.currentType || ""] || media.tech;
+  const sameTypeQuote = draft.step === 6
+    ? quoteFor({ priceBook, priceConfirmedOnSite: confirmedOnSite }, { currentType: draft.currentType, nextType: "same", location: draft.location })
+    : undefined;
+  const sameLow = sameTypeQuote?.singleRange?.low ?? sameTypeQuote?.tiers[0]?.low;
   const starts = startingRanges(priceBook);
   const place = draft.zip.length === 5 ? lookupZip(draft.zip) : null;
   const saveOnly = draft.timing === "just_pricing";
@@ -307,16 +312,16 @@ export function Funnel({
             )}
             {draft.step === 3 && (
               <Step title="What do you have now?">
-                <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 md:gap-4 md:[&_img]:h-28 md:[&_button>span]:p-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-4 md:[&_img]:h-28 md:[&_button>span]:p-3">
                   {[
-                    ["gas_tank", "Gas tank", "Most common", media.tank],
-                    ["electric_tank", "Electric tank", "No gas line", media.hero],
-                    ["tankless", "Tankless", "Wall-mounted", media.tankless],
-                    ["heat_pump", "Heat pump", "Fan on top", media.heatPump],
+                    ["gas_tank", "Gas tank", "Most common", heaterImages.gas_tank],
+                    ["electric_tank", "Electric tank", "No gas line", heaterImages.electric_tank],
+                    ["tankless", "Tankless", "Wall-mounted", heaterImages.tankless],
+                    ["heat_pump", "Heat pump", "Fan on top", heaterImages.heat_pump],
                   ].map(([id, title, body, src]) => (
-                    <button key={id} type="button" onClick={() => patch({ currentType: id })} className={`overflow-hidden rounded-2xl border text-left ${draft.currentType === id ? "border-blue" : "border-line"}`}>
+                    <button key={id} type="button" onClick={() => patch({ currentType: id })} className={`overflow-hidden rounded-2xl border bg-white text-left ${draft.currentType === id ? "border-blue ring-2 ring-blue" : "border-line"}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt="" className="h-16 w-full object-cover sm:h-20" />
+                      <img src={src} alt="" className="h-[clamp(7rem,19svh,10rem)] w-full bg-[#f2f6fd] object-contain p-2" />
                       <span className="block px-2 py-1.5">
                         <span className="block text-sm font-medium">{title}</span>
                         <span className="block text-[11px] md:text-[13px] text-slate">{body}</span>
@@ -355,16 +360,16 @@ export function Funnel({
             )}
             {draft.step === 6 && (
               <Step title="What do you want next?" body="Estimated starting ranges. Your photos tighten them.">
-                <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 md:gap-4 md:[&_img]:h-28 md:[&_button>span]:p-3">
+                <div className="grid grid-cols-2 gap-2 md:gap-4 md:[&_img]:h-28 md:[&_button>span]:p-3">
                   {[
-                    ["same", "Same type", `${money(starts.same.low)} to ${money(starts.same.high)} est.`, media.tank],
-                    ["tankless", "Tankless", `From ${money(starts.tanklessFrom)} est.`, media.tankless],
-                    ["heat_pump", "Heat pump", `From ${money(starts.heatPumpFrom)} est.`, media.heatPump],
+                    ["same", "Same type", sameLow != null ? `From ${money(sameLow)} est.` : "Estimate from photos", currentImage],
+                    ["tankless", "Tankless", `From ${money(starts.tanklessFrom)} est.`, heaterImages.tankless],
+                    ["heat_pump", "Heat pump", `From ${money(starts.heatPumpFrom)} est.`, heaterImages.heat_pump],
                     ["help", "Help me choose", "We'll recommend one", media.tech],
                   ].map(([id, title, body, src]) => (
                     <button key={id} type="button" onClick={() => patch({ nextType: id })} className={`overflow-hidden rounded-2xl border bg-white text-left ${draft.nextType === id ? "border-blue bg-tint" : "border-line"}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={src} alt="" className="h-14 w-full object-cover" />
+                      <img src={src} alt="" className={`h-[clamp(7rem,19svh,10rem)] w-full ${src === media.tech ? "object-cover" : "bg-[#f2f6fd] object-contain p-2"}`} />
                       <span className="block px-2 py-1.5">
                         <span className="block text-sm font-medium">{title}</span>
                         <span className="block text-[11px] md:text-[13px] text-slate">{body}</span>

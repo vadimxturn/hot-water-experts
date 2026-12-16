@@ -24,3 +24,10 @@ export const media = {
   icon: "/brand/logo-icon.png",
   iconReversed: "/brand/logo-icon-reversed.png",
 } as const;
+
+export const heaterImages: Record<string, string> = {
+  gas_tank: "/photos/gas.webp",
+  electric_tank: "/photos/electric.webp",
+  tankless: "/photos/tankless.webp",
+  heat_pump: "/photos/hybrid.webp",
+};
