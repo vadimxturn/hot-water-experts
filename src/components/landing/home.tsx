@@ -3,7 +3,7 @@ import { CalendarPreview, type DaySlot } from "@/components/install-calendar";
 import { ArrowRight, Menu, MapPin, CalendarCheck, Camera, Clock3, ShieldCheck } from "lucide-react";
 import { business } from "@/config/business";
 import { media } from "@/config/media";
-import { money, range } from "@/lib/format";
+import { money } from "@/lib/format";
 import { heroExample, policyLine, startingRanges } from "@/lib/pricing";
 import type { Settings } from "@/lib/types";
 import { Logo } from "@/components/brand";
@@ -55,14 +55,14 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
   ];
 
   return (
-    <div className="bg-white text-ink">
+    <div className="bg-white text-[#121619] [--color-blue:#387BF2] [--color-ink:#121619] [&_.btn-pill-blue]:bg-[#387BF2] [&_.btn-pill-blue:hover]:bg-[#205ed0]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-3 focus:py-2">
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 lg:h-20 max-w-6xl items-center justify-between gap-2 px-4">
           <Link href="/" aria-label="Hot Water Experts home">
-            <Logo className="h-6 w-auto sm:h-9" />
+            <Logo className="h-6 w-auto sm:h-10" />
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-graphite lg:flex">
             {nav.map((item) => (
@@ -71,8 +71,8 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
               </a>
             ))}
           </nav>
-          <Link href="/estimate" className="btn-pill btn-pill-blue ml-auto h-10 shrink-0 px-3! text-sm! lg:ml-0 lg:h-11 lg:px-5!">
-            Get my price
+          <Link href="/estimate" className="btn-pill btn-pill-ink ml-auto h-10 shrink-0 px-3! text-sm! lg:ml-0 lg:h-11 lg:px-5!">
+            Get my price <ArrowRight size={16} className="hidden sm:block" />
           </Link>
           <details className="lg:hidden">
           <summary aria-label="Navigation menu" className="grid size-9 cursor-pointer list-none place-items-center"><Menu size={22} /></summary>
@@ -88,40 +88,36 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
       </header>
 
       <main id="main">
-        <section className="bg-linear-to-br from-white via-[#f3f7ff] to-[#e4efff]">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-16">
-            <div>
-              <p className="flex items-center gap-2 text-sm font-semibold text-blue-deep">
-                <MapPin size={17} /> Greater Sacramento
-              </p>
-              <h1 className="mt-5 text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.045em] text-[#0b203c]">
-                Water heater replacement <span className="block text-blue-deep">on your schedule.</span>
-              </h1>
-              <p className="mt-5 max-w-md text-lg leading-7 text-slate">
-                Compare installed prices for tank, tankless and heat pump water heaters. Get your estimate online and pick an arrival window that works for you.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-                <Link href="/estimate" className="btn-pill btn-pill-blue h-14 px-6! text-base!">
-                  Get my instant estimate <ArrowRight size={18} />
-                </Link>
-                <a href="#schedule" className="inline-flex items-center gap-2 font-medium text-blue-deep hover:underline">
-                  <CalendarCheck size={18} /> See availability
-                </a>
-              </div>
-            </div>
-            <div className="relative pb-7 lg:pl-5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={media.hero} alt={media.heroAlt} fetchPriority="high" className="aspect-[5/4] w-full rounded-[2rem] object-cover lg:aspect-square" />
-              <aside className="absolute bottom-0 left-3 rounded-2xl border border-line bg-white p-4 shadow-xl shadow-[#0b203c]/15 sm:p-5 lg:left-0">
-                <p className="text-xs font-semibold tracking-wider text-blue-deep uppercase">Example installation</p>
-                <p className="mt-1 text-xl font-semibold tracking-tight text-[#0b203c] sm:text-2xl">{range(hero.low, hero.high)}</p>
-                <p className="mt-1 text-sm text-slate">{hero.label} · Garage</p>
-              </aside>
+        <section className="relative isolate overflow-hidden bg-[#081316] text-white">
+          <div className="relative -z-10 h-[clamp(290px,81vw,420px)] md:absolute md:inset-0 md:h-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/photos/waterfall.webp" alt="Hot Water Experts tankless water heater in front of a forest waterfall" fetchPriority="high"
+              className="h-full w-full object-cover object-[94%_center] md:object-[70%_center] lg:object-[65%_center]" />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,#081316_0%,transparent_27%)] md:bg-[linear-gradient(90deg,rgba(6,14,19,.85),rgba(6,14,19,.55)_39%,transparent_67%)]" />
+          </div>
+          <div className="mx-auto flex max-w-6xl flex-col justify-center px-5 pb-10 max-md:-mt-4 md:min-h-[clamp(510px,43vw,810px)] md:px-4 md:py-16">
+            <p className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.14em] uppercase sm:text-xs">
+              <MapPin size={16} className="text-[#74aaff]" /> Greater Sacramento
+            </p>
+            <h1 className="mt-5 text-[clamp(2.65rem,9vw,4rem)] leading-[1.04] tracking-[-0.045em] md:text-[clamp(2.8rem,5.5vw,5rem)]">
+              Hot water.<br />
+              <span className="font-serif font-normal tracking-[-0.045em] italic">On your schedule.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-base leading-7 text-white/90 md:max-w-[44%] lg:text-lg">
+              Get an instant water heater replacement estimate, compare your options and choose an installation time online.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-6">
+              <Link href="/estimate" className="btn-pill btn-pill-blue h-14 px-6! text-base! font-semibold! max-sm:w-full">
+                Get my instant estimate <ArrowRight size={18} />
+              </Link>
+              <a href="#schedule" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold hover:underline max-sm:w-full md:min-h-14 md:border md:border-white/50 md:bg-black/40 md:px-4 md:backdrop-blur-sm">
+                <CalendarCheck size={18} /> See availability
+              </a>
             </div>
           </div>
         </section>
 
-        <section className="border-b border-line bg-white">
+        <section className="border-b border-line bg-[#f4f8ff]">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-5 px-4 py-8 lg:grid-cols-4">
             {[
               [Camera, "Upfront estimate", "From your photos"],
@@ -130,7 +126,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
               [Clock3, settings.priceConfirmedOnSite ? "Price confirmed on site" : "Set price upfront", settings.priceConfirmedOnSite ? "Before work starts" : "For the quoted scope"],
             ].map(([Icon, title, body]) => (
               <div key={String(title)} className="flex flex-col gap-3 sm:flex-row">
-                <Icon className="size-10 shrink-0 rounded-xl bg-tint p-2 text-blue-deep" aria-hidden />
+                <Icon className="size-10 shrink-0 rounded-xl bg-white p-2 text-[#387BF2] shadow-sm" aria-hidden />
                 <div>
                   <p className="text-sm font-medium">{String(title)}</p>
                   <p className="text-sm text-slate">{String(body)}</p>
@@ -141,23 +137,23 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
         </section>
 
         <section id="heaters" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
-          <p className="text-xs font-medium tracking-[0.14em] text-slate">WATER HEATERS</p>
-          <h2 className="mt-2 text-4xl">Compare water heaters and installed prices.</h2>
+          <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">WATER HEATERS</p>
+          <h2 className="mt-2 text-4xl">Find the right water heater.</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {[
               [media.tank, media.tankAlt, "Gas or electric tank", "Same-type swap. The fastest path back to hot water.", `From ${money(starts.same.low)}`],
               [media.tankless, media.tanklessAlt, "Tankless", "Endless hot water, wall-mounted.", `From ${money(starts.tanklessFrom)}`],
               [media.heatPump, media.heatPumpAlt, "Heat pump", "The most efficient option for electric homes.", `From ${money(starts.heatPumpFrom)}`],
             ].map(([src, alt, title, body, price]) => (
-              <article key={String(title)} className="overflow-hidden rounded-3xl border border-line bg-white">
+              <article key={String(title)} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={String(src)} alt={String(alt)} className="h-52 w-full object-cover" />
-                <div className="p-5">
+                <img src={String(src)} alt={String(alt)} loading="lazy" className="h-52 w-full object-cover" />
+                <div className="flex flex-1 flex-col p-6">
                   <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-slate">{body}</p>
-                  <p className="mt-4 text-lg font-semibold text-[#0b203c]">{price} est.</p>
-                  <Link href="/estimate" className="mt-3 inline-block text-sm font-medium text-blue">
-                    See my estimate
+                  <p className="mt-1 mb-5 text-sm leading-6 text-slate">{body}</p>
+                  <p className="mt-auto border-t border-line pt-4 text-xl font-semibold text-ink">{price} est.</p>
+                  <Link href="/estimate" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-blue-deep">
+                    See my estimate <ArrowRight size={16} />
                   </Link>
                 </div>
               </article>
@@ -172,10 +168,10 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
 
         <section id="how" className="scroll-mt-24 bg-mist py-16">
           <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-4xl">From photo to install date in four steps.</h2>
+            <h2 className="text-4xl">How it works.</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-4">
               {[
-                ["1", "Answer a few taps", "One question per screen. Type, location, age, what you want next.", media.sink],
+                ["1", "Tell us about your heater", "Choose your heater type, location and age.", media.sink],
                 ["2", "Snap your water heater", "A short photo checklist. We read the data plate for you.", media.tank],
                 ["3", "See your estimate", "Good, better, and best, each as an estimated range.", media.heatPump],
                 ["4", "Lock your date with $100", "Pick a time. Credited at install, refundable with 24+ hours' notice.", media.techWall],
@@ -184,7 +180,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={src} alt="" className="h-36 w-full object-cover" />
                   <div className="p-4">
-                    <p className="text-xs text-slate">Step {n}</p>
+                    <p className="text-xs font-semibold tracking-wider text-blue-deep uppercase">Step 0{n}</p>
                     <h3 className="mt-1 font-sans text-base font-semibold tracking-normal">{title}</h3>
                     <p className="mt-1 text-sm leading-6 text-slate">{body}</p>
                   </div>
@@ -197,13 +193,13 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 lg:grid-cols-2">
           <div className="relative overflow-hidden rounded-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={media.tank} alt={media.tankAlt} className="h-[420px] w-full object-cover" />
+            <img src={media.tech} alt={media.techAlt} loading="lazy" className="h-[420px] w-full object-cover" />
             <p className="absolute bottom-4 left-4 right-4 rounded-2xl bg-white/95 px-4 py-3 text-sm">
-              Read from your data plate: Natural gas, 50 gal, 2014
+              Example data plate · Natural gas · 50 gal · 2014
             </p>
           </div>
           <div>
-            <p className="text-xs font-medium tracking-[0.14em] text-slate">PHOTO ESTIMATE</p>
+            <p className="text-xs font-semibold tracking-[0.14em] text-blue-deep">PHOTO ESTIMATE</p>
             <h2 className="mt-2 text-4xl">What to photograph for your estimate.</h2>
             <p className="mt-4 text-base leading-7 text-slate">
               Your data plate tells us the fuel, size, and age. A few more photos show the venting, gas line, and water connections, so your estimate fits your setup.
@@ -219,10 +215,10 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
           </div>
         </section>
 
-        <section id="schedule" className="scroll-mt-20 bg-[#0b203c] py-14 text-white sm:py-20">
+        <section id="schedule" className="scroll-mt-20 bg-[#121619] py-14 text-white sm:py-20">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <div>
-              <CalendarCheck size={32} className="text-blue-300" />
+              <CalendarCheck size={32} className="text-[#6fa5ff]" />
               <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">When would you like us to arrive?</h2>
               <p className="mt-5 max-w-md leading-7 text-blue-100">
                 Choose an available day and arrival window. We’ll carry your selection into your estimate. Your time is reserved once you book.
@@ -253,7 +249,8 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
 
         <section id="pricing" className="scroll-mt-24 bg-mist py-16">
           <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-4xl">Inside a sample estimate.</h2>
+            <h2 className="text-4xl">What’s in your estimate?</h2>
+            <p className="mt-3 text-slate">Sample installation · {hero.label} in a garage</p>
             <div className="mt-8 grid gap-4 lg:grid-cols-3">
               <article className="rounded-3xl bg-white p-5">
                 <p className="text-sm text-slate">Your photo readout</p>
@@ -289,7 +286,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
           </div>
         </section>
 
-        <section className="relative overflow-hidden bg-ink text-white">
+        <section className="relative overflow-hidden bg-[#121619] text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={media.techWall} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
           <div className="absolute inset-0 bg-ink/70" />
@@ -304,7 +301,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
         </section>
       </main>
 
-      <footer className="bg-ink text-white">
+      <footer className="bg-[#121619] text-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Logo reversed className="h-9 w-auto" />
