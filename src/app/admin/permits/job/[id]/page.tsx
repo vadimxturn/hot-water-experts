@@ -93,7 +93,7 @@ export default async function PermitJobPage({ params }: { params: Promise<{ id: 
               ))}
               {permit.docs.length === 0 && <li className="text-[#71717a]">Packet not built yet.</li>}
             </ul>
-            <Link href={`/admin/permits/${job.id}/packet`} className="office-btn office-btn-secondary mt-3">Review pre-fill</Link>
+            <Link href={`/admin/permits/${job.id}/packet`} className="office-btn office-btn-secondary mt-3">Prepare permit</Link>
           </Card>
         </div>
       </div>

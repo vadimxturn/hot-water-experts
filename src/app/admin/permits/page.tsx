@@ -1,3 +1,4 @@
+import { PermitDesk } from "@/components/admin/permit-desk";
 import Link from "next/link";
 import { Pill, SampleChip } from "@/components/admin/ui";
 import { permitAge, jobBundle } from "@/lib/queries";
@@ -9,9 +10,11 @@ export default async function PermitsPage() {
   const db = await getDb();
   return (
     <div>
-      <h1 className="font-sans text-xl font-semibold">Permits by jurisdiction</h1>
+      <h1 className="mb-4 text-xl font-semibold">Permits</h1>
+      <PermitDesk offices={db.jurisdictions.map(({ id, name, portalUrl }) => ({ id, name, portalUrl }))} />
+      <h2 className="font-sans text-xl font-semibold">Permits by jurisdiction</h2>
       <p className="mb-4 text-sm text-[#71717a]">
-        Eight Sacramento-area offices. No portal has a public submit API, so a person still reviews and submits. <SampleChip />
+        Confirm fees and requirements with the issuing office. <SampleChip />
       </p>
       <div className="grid gap-4">
         {db.jurisdictions.map((jurisdiction) => {
@@ -21,7 +24,7 @@ export default async function PermitsPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0f0f2] px-4 py-3">
                 <div>
                   <h2 className="text-sm font-semibold">{jurisdiction.name}</h2>
-                  <p className="text-xs text-[#71717a]">{jurisdiction.platform} · {jurisdiction.fee} · {jurisdiction.cf1r ? "CF1R required" : "CF1R not required"} {jurisdiction.autoIssue ? "· Auto-issue after payment" : ""}</p>
+                  <p className="text-xs text-[#71717a]">{jurisdiction.platform}</p>
                 </div>
                 <a href={jurisdiction.portalUrl} target="_blank" rel="noreferrer" className="text-xs text-blue">Open portal</a>
               </div>

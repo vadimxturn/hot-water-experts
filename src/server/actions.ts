@@ -173,3 +173,9 @@ export async function updateCustomerAction(customerId: string, formData: FormDat
     String(formData.get("address") || ""),
   );
 }
+
+export async function checkCityPermits(street: string, zip: string, reference: string) {
+  await requireOffice();
+  const { cityRecords } = await import("@/lib/city-permits");
+  return cityRecords(street, zip, reference);
+}
