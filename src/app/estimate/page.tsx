@@ -1,35 +1,24 @@
 import { Funnel } from "@/components/funnel/funnel";
-import { earliestBookable, isClosed, mondayOf, slotsForDate } from "@/lib/availability";
-import { addDays } from "@/lib/format";
+import { bookingDays } from "@/lib/availability";
 import { getDb } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = { title: "Instant estimate" };
 
-export default async function EstimatePage() {
+export default async function EstimatePage({ searchParams }: {
+  searchParams: Promise<{ date?: string; time?: string }>;
+}) {
   const db = await getDb();
-  const earliest = earliestBookable(db);
-  const start = mondayOf(earliest);
-  const days = Array.from({ length: 56 }, (_, index) => {
-    const date = addDays(start, index);
-    const before = date < earliest;
-    return {
-      date,
-      closed: before || isClosed(db, date),
-      slots: slotsForDate(db, date).map((slot) => ({
-        window: slot.window,
-        full: before || slot.full,
-      })),
-    };
-  });
+  const { date, time } = await searchParams;
   return (
     <Funnel
       priceBook={db.settings.priceBook}
       confirmedOnSite={db.settings.priceConfirmedOnSite}
       deposit={db.settings.depositAmount}
-      earliest={earliest}
-      days={days}
+      initialDate={date}
+      initialTime={time}
+      days={bookingDays(db)}
     />
   );
 }

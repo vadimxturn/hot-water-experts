@@ -84,3 +84,21 @@ export function firstTechWithRoom(db: Database, date: string) {
   const cap = db.settings.maxInstallsPerTech;
   return db.techs.find((tech) => tech.active && techLoad(db, tech.id, date) < cap);
 }
+
+/** Public booking uses Sacramento's current date even if the staff demo clock is frozen. */
+export function bookingDays(db: Database) {
+  const today = todayIso();
+  const demoToday = db.settings.demoToday;
+  const earliest = earliestBookable({
+    ...db,
+    settings: { ...db.settings, demoToday: demoToday && demoToday > today ? demoToday : today },
+  });
+  return Array.from({ length: 56 }, (_, index) => {
+    const date = addDays(earliest, index);
+    return {
+      date,
+      closed: isClosed(db, date),
+      slots: slotsForDate(db, date).map(({ window, full }) => ({ window, full })),
+    };
+  });
+}

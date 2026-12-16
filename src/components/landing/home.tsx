@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CalendarCheck, Camera, Clock3, ShieldCheck } from "lucide-react";
+import { CalendarPreview, type DaySlot } from "@/components/install-calendar";
+import { ArrowRight, Menu, MapPin, CalendarCheck, Camera, Clock3, ShieldCheck } from "lucide-react";
 import { business } from "@/config/business";
 import { media } from "@/config/media";
 import { money, range } from "@/lib/format";
@@ -12,10 +13,11 @@ const nav = [
   { href: "/#how", label: "How it works" },
   { href: "/#heaters", label: "Water heaters" },
   { href: "/#pricing", label: "Pricing" },
+  { href: "/#schedule", label: "Availability" },
   { href: "/#faq", label: "FAQ" },
 ];
 
-export function HomePage({ settings }: { settings: Settings }) {
+export function HomePage({ settings, days }: { settings: Settings; days: DaySlot[] }) {
   const hero = heroExample(settings.priceBook);
   const starts = startingRanges(settings.priceBook);
   const policy = policyLine(settings.priceConfirmedOnSite);
@@ -58,101 +60,77 @@ export function HomePage({ settings }: { settings: Settings }) {
         Skip to content
       </a>
       <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-16 lg:h-20 max-w-6xl items-center justify-between gap-2 px-4">
           <Link href="/" aria-label="Hot Water Experts home">
-            <Logo className="h-8 w-auto" />
+            <Logo className="h-6 w-auto sm:h-9" />
           </Link>
-          <nav className="hidden items-center gap-7 text-sm text-graphite md:flex">
+          <nav className="hidden items-center gap-7 text-sm text-graphite lg:flex">
             {nav.map((item) => (
               <a key={item.href} href={item.href} className="hover:text-ink">
                 {item.label}
               </a>
             ))}
           </nav>
-          <Link href="/estimate" className="btn-pill btn-pill-ink h-10 px-4 text-sm">
+          <Link href="/estimate" className="btn-pill btn-pill-blue ml-auto h-10 shrink-0 px-3! text-sm! lg:ml-0 lg:h-11 lg:px-5!">
             Get my price
           </Link>
-        </div>
-        <details className="border-t border-line px-4 py-2 md:hidden">
-          <summary className="cursor-pointer text-sm text-slate">Menu</summary>
-          <div className="flex flex-col gap-2 py-2 text-sm">
+          <details className="lg:hidden">
+          <summary aria-label="Navigation menu" className="grid size-9 cursor-pointer list-none place-items-center"><Menu size={22} /></summary>
+          <div className="absolute inset-x-0 top-full flex flex-col gap-4 border-t border-line bg-white p-5 text-sm shadow-lg">
             {nav.map((item) => (
               <a key={item.href} href={item.href}>
                 {item.label}
               </a>
             ))}
           </div>
-        </details>
+          </details>
+        </div>
       </header>
 
       <main id="main">
-        <section className="relative min-h-[640px] overflow-hidden bg-ink text-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={media.hero} alt={media.heroAlt} className="absolute inset-0 h-full w-full object-cover object-[72%_center]" />
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,12,16,0.88)_0%,rgba(10,12,16,0.62)_42%,rgba(10,12,16,0.18)_100%)]" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+        <section className="bg-linear-to-br from-white via-[#f3f7ff] to-[#e4efff]">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-14 lg:py-16">
             <div>
-              <p className="mb-4 inline-flex rounded-full border border-white/30 px-3 py-1 text-xs tracking-wide">
-                Pick your install time
+              <p className="flex items-center gap-2 text-sm font-semibold text-blue-deep">
+                <MapPin size={17} /> Greater Sacramento
               </p>
-              <p className="text-xs font-medium tracking-[0.14em] text-white/80">WATER HEATER REPLACEMENT · SACRAMENTO AREA</p>
-              <h1 className="mt-3 max-w-xl text-5xl leading-[1.02] md:text-6xl">Hot water back. Price upfront.</h1>
-              <p className="mt-4 max-w-lg text-base leading-7 text-white/85">
-                Snap a few photos of your water heater for an instant estimate. Then pick an install time and lock it with a $100 refundable deposit.
+              <h1 className="mt-5 text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.045em] text-[#0b203c]">
+                Water heater replacement <span className="block text-blue-deep">on your schedule.</span>
+              </h1>
+              <p className="mt-5 max-w-md text-lg leading-7 text-slate">
+                Compare installed prices for tank, tankless and heat pump water heaters. Get your estimate online and pick an arrival window that works for you.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/estimate" className="btn-pill btn-pill-white">
-                  Get my instant estimate
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <Link href="/estimate" className="btn-pill btn-pill-blue h-14 px-6! text-base!">
+                  Get my instant estimate <ArrowRight size={18} />
                 </Link>
-                <a href="#how" className="btn-pill btn-pill-ghost">
-                  How it works
+                <a href="#schedule" className="inline-flex items-center gap-2 font-medium text-blue-deep hover:underline">
+                  <CalendarCheck size={18} /> See availability
                 </a>
               </div>
-              <ul className="mt-6 flex flex-col gap-2 text-sm text-white/85">
-                <li>Estimate from your photos</li>
-                <li>$100 deposit, credited at install</li>
-                <li>Refundable with 24+ hours&apos; notice</li>
-              </ul>
             </div>
-            <aside className="rounded-3xl bg-white p-5 text-ink shadow-[0_20px_50px_rgba(0,0,0,0.18)]">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate">Example</p>
-                <p className="text-xs text-slate">From the price book</p>
-              </div>
-              <h2 className="mt-3 font-sans text-2xl font-semibold tracking-normal">{hero.label}</h2>
-              <p className="text-sm text-slate">{hero.detail}</p>
-              <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate">Read from your photos</dt>
-                  <dd>Natural gas, 50 gal</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate">Deposit to lock your date</dt>
-                  <dd>$100, refundable</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-slate">Estimated total</dt>
-                  <dd className="num font-medium">{range(hero.low, hero.high)}</dd>
-                </div>
-              </dl>
-              <Link href="/estimate" className="btn-pill btn-pill-blue mt-5 w-full">
-                Get my own estimate
-              </Link>
-              <p className="mt-3 text-center text-xs text-slate">{policy}</p>
-            </aside>
+            <div className="relative pb-7 lg:pl-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={media.hero} alt={media.heroAlt} fetchPriority="high" className="aspect-[5/4] w-full rounded-[2rem] object-cover lg:aspect-square" />
+              <aside className="absolute bottom-0 left-3 rounded-2xl border border-line bg-white p-4 shadow-xl shadow-[#0b203c]/15 sm:p-5 lg:left-0">
+                <p className="text-xs font-semibold tracking-wider text-blue-deep uppercase">Example installation</p>
+                <p className="mt-1 text-xl font-semibold tracking-tight text-[#0b203c] sm:text-2xl">{range(hero.low, hero.high)}</p>
+                <p className="mt-1 text-sm text-slate">{hero.label} · Garage</p>
+              </aside>
+            </div>
           </div>
         </section>
 
-        <section className="border-b border-line bg-mist">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="border-b border-line bg-white">
+          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-5 px-4 py-8 lg:grid-cols-4">
             {[
               [Camera, "Upfront estimate", "From your photos"],
               [ShieldCheck, "$100 refundable deposit", "Credited at install"],
               [CalendarCheck, "Pick your install time", "Choose it online"],
               [Clock3, settings.priceConfirmedOnSite ? "Price confirmed on site" : "Set price upfront", settings.priceConfirmedOnSite ? "Before work starts" : "For the quoted scope"],
             ].map(([Icon, title, body]) => (
-              <div key={String(title)} className="flex gap-3">
-                <Icon className="mt-0.5 h-5 w-5 text-blue" aria-hidden />
+              <div key={String(title)} className="flex flex-col gap-3 sm:flex-row">
+                <Icon className="size-10 shrink-0 rounded-xl bg-tint p-2 text-blue-deep" aria-hidden />
                 <div>
                   <p className="text-sm font-medium">{String(title)}</p>
                   <p className="text-sm text-slate">{String(body)}</p>
@@ -162,9 +140,9 @@ export function HomePage({ settings }: { settings: Settings }) {
           </div>
         </section>
 
-        <section id="heaters" className="mx-auto max-w-6xl px-4 py-16">
+        <section id="heaters" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
           <p className="text-xs font-medium tracking-[0.14em] text-slate">WATER HEATERS</p>
-          <h2 className="mt-2 text-4xl">Every type, estimated before we arrive.</h2>
+          <h2 className="mt-2 text-4xl">Compare water heaters and installed prices.</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {[
               [media.tank, media.tankAlt, "Gas or electric tank", "Same-type swap. The fastest path back to hot water.", `From ${money(starts.same.low)}`],
@@ -177,7 +155,7 @@ export function HomePage({ settings }: { settings: Settings }) {
                 <div className="p-5">
                   <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
                   <p className="mt-1 text-sm leading-6 text-slate">{body}</p>
-                  <p className="num mt-3 text-sm">{price} est.</p>
+                  <p className="mt-4 text-lg font-semibold text-[#0b203c]">{price} est.</p>
                   <Link href="/estimate" className="mt-3 inline-block text-sm font-medium text-blue">
                     See my estimate
                   </Link>
@@ -192,7 +170,7 @@ export function HomePage({ settings }: { settings: Settings }) {
           </p>
         </section>
 
-        <section id="how" className="bg-mist py-16">
+        <section id="how" className="scroll-mt-24 bg-mist py-16">
           <div className="mx-auto max-w-6xl px-4">
             <h2 className="text-4xl">From photo to install date in four steps.</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-4">
@@ -226,7 +204,7 @@ export function HomePage({ settings }: { settings: Settings }) {
           </div>
           <div>
             <p className="text-xs font-medium tracking-[0.14em] text-slate">PHOTO ESTIMATE</p>
-            <h2 className="mt-2 text-4xl">Snap a photo. We read the details.</h2>
+            <h2 className="mt-2 text-4xl">What to photograph for your estimate.</h2>
             <p className="mt-4 text-base leading-7 text-slate">
               Your data plate tells us the fuel, size, and age. A few more photos show the venting, gas line, and water connections, so your estimate fits your setup.
             </p>
@@ -241,59 +219,41 @@ export function HomePage({ settings }: { settings: Settings }) {
           </div>
         </section>
 
-        <section className="bg-ink py-16 text-white">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-2">
+        <section id="schedule" className="scroll-mt-20 bg-[#0b203c] py-14 text-white sm:py-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
             <div>
-              <p className="text-xs font-medium tracking-[0.14em] text-white/60">BOOK WITH CONFIDENCE</p>
-              <h2 className="mt-2 text-4xl">$100 refundable deposit locks your date.</h2>
-              <p className="mt-4 max-w-md text-white/80">
-                Credited at install. Refundable with 24+ hours&apos; notice. Pick the day and arrival window that work for you.
+              <CalendarCheck size={32} className="text-blue-300" />
+              <h2 className="mt-5 text-4xl leading-tight sm:text-5xl">When would you like us to arrive?</h2>
+              <p className="mt-5 max-w-md leading-7 text-blue-100">
+                Choose an available day and arrival window. We’ll carry your selection into your estimate. Your time is reserved once you book.
               </p>
-            </div>
-            <div className="rounded-3xl bg-white p-4 text-ink">
-              <div className="grid grid-cols-6 gap-2 text-center text-xs text-slate">
-                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
-                  <div key={day}>{day}</div>
-                ))}
-                {["26", "27", "28", "29", "30", "31"].map((day) => (
-                  <div key={day} className={`rounded-xl py-3 ${day === "27" ? "bg-blue text-white" : "bg-mist"}`}>
-                    {day}
-                  </div>
-                ))}
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-                {["8 to 10 AM", "10 AM to 12 PM", "12 to 2 PM", "2 to 4 PM"].map((window, index) => (
-                  <div key={window} className={`rounded-xl px-3 py-2 ${index === 1 ? "bg-tint text-blue-deep" : "bg-mist"}`}>
-                    {window}
-                  </div>
-                ))}
+              <div className="mt-7 border-t border-white/20 pt-6">
+                <p className="text-lg font-semibold">{money(settings.depositAmount)} refundable booking deposit</p>
+                <p className="mt-2 text-sm leading-6 text-blue-100">Credited toward installation. Refundable with at least 24 hours’ notice.</p>
               </div>
             </div>
+            <CalendarPreview days={days} />
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-4xl">Pay at install, or spread it out.</h2>
-          <p className="mt-3 max-w-xl text-slate">
-            Plans are shown after a quick check, subject to approval. No rates are shown before then. Financing partner: {business.financingPartner}
-          </p>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {[
-              ["Pay at install", "Card or bank payment when the job is done."],
-              ["Pay over time", "See plans after a quick check. Subject to approval."],
-              ["$100 today", "Only the deposit is due when you book."],
-            ].map(([title, body]) => (
-              <article key={title} className="rounded-3xl border border-line p-5">
-                <h3 className="font-sans text-lg font-semibold tracking-normal">{title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate">{body}</p>
-              </article>
-            ))}
+        <section className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16">
+          <h2 className="text-4xl">Compare payment options.</h2>
+          <div className="mt-7 grid gap-4 md:grid-cols-2">
+            <article className="rounded-3xl border border-line p-7">
+              <h3 className="text-xl font-semibold">Pay at installation</h3>
+              <p className="mt-2 leading-6 text-slate">Pay the remaining balance by card or bank transfer when the job is complete.</p>
+            </article>
+            <article className="rounded-3xl bg-tint p-7">
+              <h3 className="text-xl font-semibold">Explore monthly payments</h3>
+              <p className="mt-2 leading-6 text-slate">Use the calculator in your estimate to try different rates and terms. Financing is subject to approval.</p>
+              <Link href="/estimate" className="mt-4 inline-flex items-center gap-2 font-medium text-blue-deep">Estimate my payment <ArrowRight size={16} /></Link>
+            </article>
           </div>
         </section>
 
-        <section id="pricing" className="bg-mist py-16">
+        <section id="pricing" className="scroll-mt-24 bg-mist py-16">
           <div className="mx-auto max-w-6xl px-4">
-            <h2 className="text-4xl">Proof you can check before you pay.</h2>
+            <h2 className="text-4xl">Inside a sample estimate.</h2>
             <div className="mt-8 grid gap-4 lg:grid-cols-3">
               <article className="rounded-3xl bg-white p-5">
                 <p className="text-sm text-slate">Your photo readout</p>
@@ -322,7 +282,7 @@ export function HomePage({ settings }: { settings: Settings }) {
           </div>
         </section>
 
-        <section id="faq" className="mx-auto max-w-3xl px-4 py-16">
+        <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 py-16">
           <h2 className="text-4xl">Questions, answered.</h2>
           <div className="mt-6">
             <FaqList items={faqs} />
@@ -370,11 +330,13 @@ export function HomePage({ settings }: { settings: Settings }) {
             </ul>
           </div>
           <div className="text-sm text-white/70">
+            {business.phone.startsWith("[") ? <p>Serving Greater Sacramento</p> : <>
             <p>Phone: {business.phone}</p>
             <p className="mt-1">Hours: {business.hours}</p>
             <p className="mt-1">License: {business.license}</p>
             <p className="mt-1">Service area: {business.serviceArea}</p>
             <p className="mt-1">{business.address}</p>
+            </>}
             <p className="mt-3 flex gap-4">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>

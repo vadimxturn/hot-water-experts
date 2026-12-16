@@ -8,16 +8,12 @@ import { business, photoSlots } from "@/config/business";
 import { lookupZip } from "@/config/service-area";
 import { Logo } from "@/components/brand";
 import { media } from "@/config/media";
-import { formatLongDate, money, range, weekdayShort } from "@/lib/format";
+import { formatLongDate, money, range } from "@/lib/format";
 import { labelLocation, policyLine, quoteFor, startingRanges } from "@/lib/pricing";
 import type { PricePackage, TierKey } from "@/lib/types";
 import { bookLeadAction, createLeadAction, updateLeadAction } from "@/server/actions";
 
-interface DaySlot {
-  date: string;
-  closed: boolean;
-  slots: { window: string; full: boolean }[];
-}
+import { InstallCalendar, available, type DaySlot } from "@/components/install-calendar";
 
 interface Draft {
   step: number;
@@ -99,19 +95,28 @@ export function Funnel({
   priceBook,
   confirmedOnSite,
   deposit,
-  earliest,
+  initialDate,
+  initialTime,
   days,
 }: {
   priceBook: PricePackage[];
   confirmedOnSite: boolean;
   deposit: number;
-  earliest: string;
+  initialDate?: string;
+  initialTime?: string;
   days: DaySlot[];
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [draft, setDraft] = useState<Draft>({ ...empty, installDate: earliest, window: "10 AM-12 PM" });
-  const [weekIndex, setWeekIndex] = useState(0);
+  const [draft, setDraft] = useState<Draft>(() => {
+    const requested = days.find((day) => day.date === initialDate && available(day));
+    const first = requested ?? days.find(available);
+    return {
+      ...empty,
+      installDate: first?.date,
+      window: requested?.slots.find((slot) => !slot.full && slot.window === initialTime)?.window,
+    };
+  });
   const patch = (partial: Partial<Draft>) => setDraft((current) => ({ ...current, ...partial, error: undefined }));
 
   const quote = useMemo(
@@ -134,9 +139,8 @@ export function Funnel({
   const starts = startingRanges(priceBook);
   const place = draft.zip.length === 5 ? lookupZip(draft.zip) : null;
   const saveOnly = draft.timing === "just_pricing";
-  const weeks: DaySlot[][] = [];
-  for (let i = 0; i < days.length; i += 7) weeks.push(days.slice(i, i + 7));
-  const week = weeks[Math.min(weekIndex, Math.max(0, weeks.length - 1))] || [];
+  const validSlot = days.some((day) => day.date === draft.installDate && !day.closed &&
+    day.slots.some((slot) => !slot.full && slot.window === draft.window));
 
   async function ensureLead() {
     if (draft.leadId) return draft.leadId;
@@ -217,7 +221,7 @@ export function Funnel({
     if (draft.step === 7) return Boolean(draft.people);
     if (draft.step === 8) return Boolean(draft.timing);
     if (draft.step === 11) return Boolean(draft.payMethod);
-    if (draft.step === 12) return Boolean(draft.installDate && draft.window) || saveOnly;
+    if (draft.step === 12) return validSlot || saveOnly;
     if (draft.step === 13) {
       const base = draft.name.trim().length > 1 && phoneOk && emailOk;
       return saveOnly ? base : base && draft.depositAck;
@@ -478,32 +482,9 @@ export function Funnel({
               </Step>
             )}
             {draft.step === 12 && (
-              <Step title="Pick your install date.">
-                {saveOnly ? (
-                  <p className="text-sm text-slate">You asked for pricing only. You can still pick a date, or continue and save the estimate.</p>
-                ) : null}
-                <div className="mt-1 flex items-center justify-between text-sm">
-                  <button type="button" aria-label="Previous week" onClick={() => setWeekIndex((value) => Math.max(0, value - 1))}>←</button>
-                  <span>{week[0] ? formatLongDate(week[0].date).replace(/^[^,]+, /, "") : ""}</span>
-                  <button type="button" aria-label="Next week" onClick={() => setWeekIndex((value) => Math.min(weeks.length - 1, value + 1))}>→</button>
-                </div>
-                <div className="mt-2 grid grid-cols-7 gap-1 text-center">
-                  {week.map((day) => (
-                    <button key={day.date} type="button" disabled={day.closed || day.slots.every((slot) => slot.full)} onClick={() => patch({ installDate: day.date })} className={`rounded-xl py-1.5 text-xs ${draft.installDate === day.date ? "bg-blue text-white" : day.closed ? "text-slate/40" : "bg-white"}`}>
-                      <span className="block text-[10px]">{weekdayShort(day.date).slice(0, 1)}</span>
-                      <span className="num">{day.date.slice(-2)}</span>
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 text-xs text-slate">Arrival window{draft.installDate ? ` · ${formatLongDate(draft.installDate)}` : ""}</p>
-                <div className="mt-1 grid grid-cols-2 gap-1.5">
-                  {(week.find((day) => day.date === draft.installDate)?.slots || week[0]?.slots || []).map((slot) => (
-                    <button key={slot.window} type="button" disabled={slot.full} onClick={() => patch({ window: slot.window })} className={`rounded-xl px-2 py-2 text-xs ${draft.window === slot.window ? "bg-blue text-white" : "bg-white"} ${slot.full ? "opacity-40" : ""}`}>
-                      {slot.window}
-                    </button>
-                  ))}
-                </div>
-                <p className="mt-2 text-[11px] md:text-[13px] text-slate">Most swaps take about 3 hours on site. Booking starts {deposit === 100 ? "1 week out" : "after the lead time"}. Earliest {formatLongDate(earliest)}.</p>
+              <Step title="Pick your install date" body={saveOnly ? "Preview available times, then save your estimate without booking." : "Choose a day and an arrival window. Most installations take about 3 hours."}>
+                <InstallCalendar days={days} date={draft.installDate} time={draft.window}
+                  onChange={(installDate, window) => patch({ installDate, window })} />
               </Step>
             )}
             {draft.step === 13 && (
@@ -532,7 +513,7 @@ export function Funnel({
                   </span>
                 </label>
                 <p className="mt-1 text-[11px] md:text-[13px] text-slate">
-                  {quote.headline}. {draft.installDate ? formatLongDate(draft.installDate) : "No date yet"} {draft.window || ""}.
+                  {quote.headline}. {saveOnly ? "No date reserved" : formatLongDate(draft.installDate)} {saveOnly ? "" : draft.window}.
                 </p>
               </Step>
             )}
