@@ -267,13 +267,13 @@ export function Funnel({
       <div className="mx-auto w-full max-w-[430px] md:max-w-2xl md:overflow-hidden md:rounded-3xl md:bg-white md:shadow-xl md:shadow-slate/10 md:ring-1 md:ring-line lg:grid lg:min-h-[620px] lg:max-w-[1120px] lg:grid-cols-[36%_1fr]">
         <EstimateProgress step={draft.step} />
         <div className="flex min-h-dvh min-w-0 flex-col bg-[#f8faff] md:min-h-0 md:bg-white md:px-10 md:py-9 xl:px-16">
-          <header className="flex h-16 shrink-0 items-center justify-between px-3 md:h-10 md:px-0 md:[&>button]:bg-mist md:[&>a]:bg-mist">
+          <header className="flex h-16 shrink-0 items-center justify-between px-3 md:h-10 md:px-0">
             {draft.step === 1 ? (
-              <Link href="/" className="grid h-9 w-9 place-items-center rounded-xl border border-line text-lg" aria-label="Back to home">
+              <Link href="/" className="site-control" aria-label="Back to home">
                 <ArrowLeft size={18} />
               </Link>
             ) : (
-              <button type="button" className="grid h-9 w-9 cursor-pointer place-items-center rounded-xl border border-line text-lg" aria-label="Back" onClick={() => patch({ step: Math.max(1, draft.step - 1) })}>
+              <button type="button" className="site-control" aria-label="Back" onClick={() => patch({ step: Math.max(1, draft.step - 1) })}>
                 <ArrowLeft size={18} />
               </button>
             )}
@@ -399,9 +399,9 @@ export function Funnel({
                     <p className="text-xs text-slate">Optional</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <button type="button" className="h-8 w-8 rounded-full border border-line" onClick={() => patch({ bathrooms: Math.max(1, draft.bathrooms - 1) })} aria-label="Fewer bathrooms">-</button>
+                    <button type="button" className="site-control" onClick={() => patch({ bathrooms: Math.max(1, draft.bathrooms - 1) })} aria-label="Fewer bathrooms">-</button>
                     <span className="num w-4 text-center">{draft.bathrooms}</span>
-                    <button type="button" className="h-8 w-8 rounded-full border border-line" onClick={() => patch({ bathrooms: Math.min(6, draft.bathrooms + 1) })} aria-label="More bathrooms">+</button>
+                    <button type="button" className="site-control" onClick={() => patch({ bathrooms: Math.min(6, draft.bathrooms + 1) })} aria-label="More bathrooms">+</button>
                   </div>
                 </div>
               </Step>
@@ -526,12 +526,12 @@ export function Funnel({
 
           <div className="shrink-0 px-4 pb-4 md:px-0 md:pb-1">
             {draft.error && <p className="mb-2 text-center text-xs text-danger">{draft.error}</p>}
-            <button type="button" disabled={!can} onClick={onPrimary} className="btn-pill btn-pill-blue h-12 w-full rounded-xl! enabled:bg-blue-deep! disabled:bg-slate/30 md:h-14 md:rounded-xl! md:text-base! md:font-semibold! md:enabled:cursor-pointer md:disabled:bg-slate/55! md:disabled:cursor-not-allowed">
+            <button type="button" disabled={!can} onClick={onPrimary} className="site-action w-full">
               {draft.busy ? "Saving..." : buttonLabel}
-              <ArrowRight aria-hidden size={19} className="hidden md:block" />
+              <ArrowRight aria-hidden size={18} />
             </button>
             {draft.step === 9 && (
-              <button type="button" className="mt-2 w-full text-center text-xs text-slate" onClick={() => void go(10, draft.tier ? {} : { tier: quote.recommended })}>
+              <button type="button" className="site-action mt-2 w-full" onClick={() => void go(10, draft.tier ? {} : { tier: quote.recommended })}>
                 {draft.photos.length ? "Continue" : "Continue without photos"}
               </button>
             )}

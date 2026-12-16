@@ -30,8 +30,8 @@ export function CalendarPreview({ days }: { days: DaySlot[] }) {
         setDate(day);
         setTime(slot);
       }} />
-      <Link href={date ? `/estimate?${params}` : "/estimate"} className="btn-pill btn-pill-blue mt-5 h-12 w-full">
-        Get my estimate <ArrowRight size={17} />
+      <Link href={date ? `/estimate?${params}` : "/estimate"} className="site-action mt-5 w-full">
+        Get my estimate <ArrowRight size={18} />
       </Link>
     </div>
   );
@@ -59,7 +59,7 @@ export function InstallCalendar({ days, date, time, onChange }: {
     setMonth(next);
     onChange(day.date);
   }
-  const navigation = "grid size-10 place-items-center rounded-full border border-line bg-white enabled:hover:bg-tint disabled:opacity-30";
+  const navigation = "site-control";
   return (
     <div className="@container text-sm">
       <div className="@[540px]:grid @[540px]:grid-cols-[1fr_10rem] @[540px]:gap-5">

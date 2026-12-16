@@ -52,7 +52,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
   ];
 
   return (
-    <div className="bg-white pt-2 text-[#121619] sm:pt-4 [&_.btn-pill]:rounded-xl [&_h2]:tracking-[-0.035em] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-blue [--color-blue:#387BF2] [--color-ink:#121619] [&_.btn-pill-blue]:bg-[#387BF2] [&_.btn-pill-blue:hover]:bg-[#205ed0]">
+    <div className="bg-white pt-2 text-[#121619] sm:pt-4 [&_h2]:tracking-[-0.035em] [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-blue [--color-blue:#387BF2] [--color-ink:#121619]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-3 focus:py-2">
         Skip to content
       </a>
@@ -78,12 +78,12 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
             <p className="mt-5 max-w-md text-base leading-7 text-white/90 md:max-w-[44%] lg:text-lg">
               Compare water heater replacement prices, get an instant estimate and book your installation online.
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-4 sm:gap-6 md:max-lg:max-w-[45%] md:max-lg:gap-3">
-              <Link href="/estimate" className="btn-pill btn-pill-blue h-14 px-6! text-base! font-semibold! max-sm:w-full bg-[#215fd5]! hover:bg-[#174aae]!">
+            <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-4 md:max-lg:max-w-[45%] md:max-lg:gap-3">
+              <Link href="/estimate" className="site-action max-sm:w-full">
                 Get my estimate <ArrowRight size={18} />
               </Link>
-              <a href="#schedule" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold hover:underline max-sm:w-full md:min-h-14 md:border md:border-white/50 md:bg-black/40 md:px-4 md:backdrop-blur-sm">
-                <CalendarCheck size={18} /> See availability
+              <a href="#schedule" className="site-action max-sm:w-full">
+                See availability <ArrowRight size={18} />
               </a>
             </div>
           </div>
@@ -121,12 +121,13 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
               <article key={String(title)} className="group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:border-blue/50 hover:shadow-lg focus-within:ring-2 focus-within:ring-blue">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={String(src)} alt={String(alt)} loading="lazy" className="h-44 w-full bg-linear-to-b from-[#f8faff] to-[#eaf1fb] object-contain p-4 sm:h-64 sm:p-6" />
-                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                <div className="flex flex-1 flex-col p-3 sm:p-4">
                   <h3 className="font-sans text-base font-semibold tracking-normal sm:text-xl">{title}</h3>
                   <p className="mt-1 mb-5 text-sm leading-6 text-slate">{body}</p>
                   <p className="mt-auto border-t border-line pt-4 text-sm font-semibold text-ink sm:text-lg">{price}</p>
-                  <Link href="/estimate" className="after:absolute after:inset-0 mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-deep sm:text-sm">
-                    See my estimate<span className="sr-only"> for {title}</span> <ArrowRight size={16} className="transition-transform group-hover:translate-x-1 max-[360px]:hidden" />
+                  <Link href="/estimate" className="site-action mt-4 after:absolute after:inset-0">
+                    <span className="sm:hidden">Estimate</span><span className="hidden sm:inline">Get my estimate</span>
+                    <span className="sr-only"> for {title}</span><ArrowRight size={18} />
                   </Link>
                 </div>
               </article>
@@ -164,7 +165,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
                   </li>
                 ))}
               </ol>
-              <Link href="/estimate" className="btn-pill btn-pill-blue h-12">Start my estimate <ArrowRight size={17} /></Link>
+              <Link href="/estimate" className="site-action">Get my estimate <ArrowRight size={18} /></Link>
             </div>
           </div>
         </section>
@@ -200,7 +201,7 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
               ))}
             </dl>
             <p className="mb-5 text-xs leading-5 text-slate">{policy}</p>
-            <Link href="/estimate" className="btn-pill btn-pill-blue h-12 w-full">Get my own estimate <ArrowRight size={17} /></Link>
+            <Link href="/estimate" className="site-action w-full">Get my estimate <ArrowRight size={18} /></Link>
           </article>
         </section>
 
@@ -228,10 +229,10 @@ export function HomePage({ settings, days }: { settings: Settings; days: DaySlot
           </div>
           <FaqList items={faqs} />
         </section>
-        <section className="bg-[#215fd5] text-white">
+        <section className="bg-[#eef4ff] text-ink">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-12">
             <h2 className="text-3xl sm:text-4xl">Ready to replace your water heater?</h2>
-            <Link href="/estimate" className="btn-pill btn-pill-white h-13">Get my estimate <ArrowRight size={18} /></Link>
+            <Link href="/estimate" className="site-action">Get my estimate <ArrowRight size={18} /></Link>
           </div>
         </section>
       </main>

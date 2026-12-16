@@ -137,3 +137,51 @@
     rgba(10, 12, 16, 0.04) 5px
   );
 }
+
+/* Shared customer-facing actions and compact navigation controls. */
+.site-action, .site-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+.site-action {
+  min-height: 48px;
+  gap: 10px;
+  padding: 0 20px;
+  background: #215fd5;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+.site-action:hover { background: #174aae; }
+.site-action:active { background: #143e93; }
+.site-action > svg { width: 18px; height: 18px; flex-shrink: 0; }
+.site-control {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: white;
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+}
+.site-control:hover { background: var(--color-tint); color: var(--color-blue-deep); }
+.site-action:focus-visible, .site-control:focus-visible {
+  outline: 3px solid #387bf2;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.site-action:disabled, .site-control:disabled {
+  background: #e4e7ec;
+  color: #525966;
+  cursor: not-allowed;
+}
+@media (max-width: 639px) {
+  .site-action { padding-inline: 10px; font-size: 14px; gap: 6px; }
+}

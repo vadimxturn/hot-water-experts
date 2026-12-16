@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand";
 
 import { nav as links } from "./navigation";
@@ -63,12 +63,12 @@ export function SiteHeader() {
             </a>
           ))}
         </nav>
-        <Link href="/estimate" className="group ml-auto flex h-10 shrink-0 items-center gap-2 rounded-xl bg-[#215fd5] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#174aae] sm:h-12 sm:gap-4 sm:px-5 sm:text-sm lg:ml-0">
+        <Link href="/estimate" className="site-action ml-auto shrink-0 lg:ml-0">
           <span className="sm:hidden">Estimate</span><span className="hidden sm:inline">Get my estimate</span>
-          <ArrowUpRight size={18} className="motion-safe:transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowRight size={18} />
         </Link>
         <button type="button" ref={toggle} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}
-          aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-mist lg:hidden">
+          aria-controls="mobile-nav" onClick={() => setOpen(!open)} className="site-control lg:hidden!">
           {open ? <X size={21} /> : <Menu size={21} />}
         </button>
         <nav hidden={!open} id="mobile-nav" aria-label="Mobile" className="absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-120px)] overflow-auto rounded-2xl bg-white p-3 shadow-2xl lg:hidden">

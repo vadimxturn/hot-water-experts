@@ -1,3 +1,4 @@
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/landing/site-header";
 import { business } from "@/config/business";
@@ -61,13 +62,13 @@ export default async function ThankYouPage({
           </div>
           <div className="mt-5 flex flex-col gap-2">
             {booked && lead?.installDate && (
-              <a href={`/api/calendar?lead=${lead.id}`} className="btn-pill btn-pill-ink">
-                Add to calendar
+              <a href={`/api/calendar?lead=${lead.id}`} className="site-action">
+                Add to calendar <ArrowRight size={18} />
               </a>
             )}
             {job?.trackingToken && (
-              <Link href={`/t/${job.trackingToken}`} className="btn-pill border border-line text-center">
-                Open your install link
+              <Link href={`/t/${job.trackingToken}`} className="site-action">
+                Open your install link <ArrowRight size={18} />
               </Link>
             )}
             <Link href="/" className="text-center text-sm text-slate">
