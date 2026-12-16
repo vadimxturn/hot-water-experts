@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, MapPin } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, CreditCard, MapPin } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -127,6 +127,9 @@ export function Funnel({
         },
       ),
     [priceBook, confirmedOnSite, draft.currentType, draft.nextType, draft.people, draft.location, draft.tier],
+  );
+  const selectedPrice = quote.singleRange ?? quote.tiers.find(
+    (item) => item.tier === (draft.tier || quote.recommended),
   );
   const starts = startingRanges(priceBook);
   const place = draft.zip.length === 5 ? lookupZip(draft.zip) : null;
@@ -466,15 +469,12 @@ export function Funnel({
             )}
             {draft.step === 11 && (
               <Step title="How do you want to pay?">
-                <Choices value={draft.payMethod} onChange={(payMethod) => patch({ payMethod: payMethod as Draft["payMethod"] })} options={[
-                  ["install", "Pay at install", "Card or bank payment when the job is done"],
-                  ["over_time", "Pay over time", "See plans after a quick check. Subject to approval."],
-                ]} />
-                <details className="mt-2 text-xs text-slate">
-                  <summary className="cursor-pointer text-blue">How pay over time works</summary>
-                  <p className="pt-1">Plans are shown after a quick check, subject to approval. No rates are shown before then. Partner: {business.financingPartner}</p>
-                </details>
-                <p className="mt-2 text-xs">Either way, only the ${deposit} deposit is due today.</p>
+                <PaymentOptions
+                  price={selectedPrice}
+                  deposit={deposit}
+                  value={draft.payMethod}
+                  onChange={(payMethod) => patch({ payMethod })}
+                />
               </Step>
             )}
             {draft.step === 12 && (
@@ -564,6 +564,96 @@ function Step({ title, body, children }: { title: string; body?: string; childre
       {body && <p className="mt-1 text-sm leading-5 text-slate md:mt-2 md:text-base md:leading-6">{body}</p>}
       <div className="mt-3 flex min-h-0 flex-1 flex-col md:mt-6 md:gap-1 md:[&_button:enabled]:cursor-pointer md:[&_button.border-line:hover]:border-blue md:[&_.text-xs]:text-sm">{children}</div>
     </div>
+  );
+}
+
+function PaymentOptions({
+  price, deposit, value, onChange,
+}: {
+  price?: { low: number; high: number };
+  deposit: number;
+  value: Draft["payMethod"];
+  onChange: (method: NonNullable<Draft["payMethod"]>) => void;
+}) {
+  // Only prefill hypothetical inputs while the site is using placeholder business data.
+  const demo = business.financingPartner.startsWith("[") && business.phone.startsWith("[");
+  const [apr, setApr] = useState(demo ? "9.99" : "");
+  const [months, setMonths] = useState(demo ? "36" : "");
+  const rate = Number(apr) / 1200;
+  const term = Number(months);
+  const valid = apr !== "" && rate >= 0 && Number.isFinite(rate) && Number.isInteger(term) && term > 0 && term <= 600;
+  const factor = !valid ? null : rate === 0 ? 1 / term : rate / -Math.expm1(-term * Math.log1p(rate));
+  const balance = (amount: number) => Math.max(0, amount - deposit);
+  const amountText = (multiplier: number) => {
+    if (!price) return "To be confirmed";
+    const low = money(balance(price.low) * multiplier);
+    const high = money(balance(price.high) * multiplier);
+    return low === high ? low : `${low}–${high}`;
+  };
+
+  return (
+    <>
+      <p className="mb-3 text-sm text-slate">
+        {price && <>Estimated total <strong className="text-ink">{range(price.low, price.high)}</strong>. </>}
+        Your {money(deposit)} booking deposit goes toward this total.
+      </p>
+      <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+        {([
+          ["install", "Pay at install", CreditCard],
+          ["over_time", "Financing", CalendarDays],
+        ] as const).map(([method, label, Icon]) => {
+          const financing = method === "over_time";
+          const selected = value === method;
+          const monthly = financing && factor !== null;
+          return (
+            <button key={method} type="button" aria-pressed={selected} onClick={() => onChange(method)}
+              className={`flex min-w-0 flex-col rounded-2xl border p-4 text-left transition md:p-5 ${selected
+                ? "border-blue ring-2 ring-blue"
+                : "border-line hover:border-blue hover:shadow-md"} ${financing
+                ? "bg-linear-to-br from-[#102e5a] to-[#0b203c] text-white"
+                : selected ? "bg-tint" : "bg-white"}`}>
+              <span className="flex w-full items-center gap-2 font-semibold">
+                <span className={`grid size-9 place-items-center rounded-xl ${financing ? "bg-blue" : "bg-tint text-blue-deep"}`}>
+                  <Icon size={20} aria-hidden />
+                </span>
+                {financing && demo ? "Financing demo" : label}
+                <span className={`ml-auto grid size-5 place-items-center rounded-full border ${selected ? "border-blue bg-blue text-white" : financing ? "border-white/60" : "border-slate/50"}`}>
+                  {selected && <Check size={14} aria-hidden />}
+                </span>
+              </span>
+              <span className="mt-3 text-[clamp(1.25rem,2.2vw,1.75rem)] leading-tight font-semibold tracking-tight md:mt-5">
+                {amountText(monthly ? factor : 1)}{monthly && <span className="text-base">/mo</span>}
+              </span>
+              <span className={`mt-1 text-sm wrap-anywhere ${financing ? "text-blue-100" : "text-slate"}`}>
+                {financing ? monthly ? `${months} months at ${apr}% fixed APR` : "Estimated amount to finance" : "Estimated balance at install"}
+              </span>
+              <span className={`mt-3 w-full border-t pt-3 text-sm ${financing ? "border-white/20 text-blue-100" : "border-line text-slate"}`}>
+                {financing ? "Illustration only. No lender offer." : "Pay by card or bank transfer."}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {price && (
+        <details open={value === "over_time" && !demo} className="mt-3 text-sm">
+          <summary className="cursor-pointer font-medium text-blue-deep">Adjust monthly estimate</summary>
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <label>Fixed APR (%)
+              <input type="number" inputMode="decimal" min="0" step="any" value={apr} placeholder="Enter rate"
+                onChange={(e) => setApr(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-base" />
+            </label>
+            <label>Term (months)
+              <input type="number" inputMode="numeric" min="1" max="600" value={months} placeholder="Enter months"
+                onChange={(e) => setMonths(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-line bg-white px-3 text-base" />
+            </label>
+          </div>
+          <p aria-live="polite" className="mt-2 text-sm text-slate">
+            {valid && factor !== null ? `About ${amountText(factor)} per month. ` : apr && months ? "Check the rate and enter a whole number of months. " : ""}
+            Assumes equal monthly payments and no fees. Financing is subject to approval. Actual rates and terms may vary.
+          </p>
+        </details>
+      )}
+    </>
   );
 }
 
