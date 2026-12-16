@@ -189,6 +189,7 @@ export interface LeadPhoto {
 }
 
 export interface Lead {
+  homeFacts?: import("./property").HomeFacts;
   id: string;
   createdAt: string;
   updatedAt: string;

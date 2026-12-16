@@ -17,7 +17,7 @@ export function LeadsInbox({ leads }: { leads: Lead[] }) {
     () =>
       leads.filter((lead) => {
         if (filter !== "all" && lead.status !== filter) return false;
-        const hay = `${lead.name} ${lead.city} ${lead.summary} ${lead.phone}`.toLowerCase();
+        const hay = `${lead.name} ${lead.city} ${lead.address} ${lead.summary} ${lead.phone}`.toLowerCase();
         return hay.includes(query.trim().toLowerCase());
       }),
     [leads, filter, query],
@@ -92,6 +92,13 @@ export function LeadsInbox({ leads }: { leads: Lead[] }) {
             <p>Timing: {lead.timing || "Not answered"}</p>
             <p>People: {lead.people || "Not answered"}</p>
           </div>
+          {lead.homeFacts && (
+            <div className="mt-4 rounded-xl bg-tint p-4 text-sm">
+              <h3 className="font-semibold">Customer-reviewed property details</h3>
+              <p>{[lead.homeFacts.propertyType, lead.homeFacts.yearBuilt && `Built ${lead.homeFacts.yearBuilt}`, lead.homeFacts.squareFeet && `${lead.homeFacts.squareFeet} sq ft`, lead.homeFacts.bedrooms != null && `${lead.homeFacts.bedrooms} beds`, lead.homeFacts.bathrooms != null && `${lead.homeFacts.bathrooms} baths`, lead.homeFacts.gallons && `${lead.homeFacts.gallons} gal`].filter(Boolean).join(" · ")}</p>
+              {lead.homeFacts.permitDate && <p>Finaled water heater permit issued {lead.homeFacts.permitDate}</p>}
+            </div>
+          )}
           {lead.readout && (
             <p className="mt-3 text-xs text-[#71717a]">
               Readout {lead.readout.sample ? "(sample, vision not connected)" : ""}: {lead.readout.fuel}, {lead.readout.size}, {lead.readout.year}

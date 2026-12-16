@@ -47,6 +47,10 @@ export async function createLeadAction(input: { zip: string }) {
 }
 
 export async function updateLeadAction(leadId: string, patch: Partial<Lead>) {
+  if (!process.env.DATABASE_URL || !process.env.DEMO_PASSWORD) {
+    delete patch.address;
+    delete patch.homeFacts;
+  }
   return repo.updateLead(leadId, patch, await clientIp());
 }
 

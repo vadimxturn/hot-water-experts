@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CalendarDays, Check, CreditCard, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, CreditCard } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { business, photoSlots } from "@/config/business";
-import { lookupZip } from "@/config/service-area";
+import { AddressFields, PropertyReview, type PropertyState } from "./property-panel";
+import type { HomeFacts, Lookup } from "@/lib/property";
 import { Logo } from "@/components/brand";
 import { heaterImages, media } from "@/config/media";
 import { formatLongDate, money, range } from "@/lib/format";
@@ -142,7 +143,35 @@ export function Funnel({
     : undefined;
   const sameLow = sameTypeQuote?.singleRange?.low ?? sameTypeQuote?.tiers[0]?.low;
   const starts = startingRanges(priceBook);
-  const place = draft.zip.length === 5 ? lookupZip(draft.zip) : null;
+  const [home, setHome] = useState<PropertyState>({ street: "", city: "Sacramento", zip: "" });
+  const facts = home.result?.facts;
+  const steps = Array.from({length: 13}, (_, index) => index + 1)
+    .filter((step) => !(step === 3 && facts?.heater) && !(step === 4 && facts?.location));
+  const position = steps.indexOf(draft.step);
+
+  function changeAddress(changes: Partial<PropertyState>) {
+    setHome({ ...home, ...changes, result: undefined });
+    patch({ zip: changes.zip ?? home.zip, currentType: undefined, location: undefined, age: undefined,
+      bathrooms: 2, tier: undefined, nextType: undefined, photos: [] });
+  }
+
+  async function lookup() {
+    setHome({ ...home, loading: true });
+    let result: Lookup = { facts: {}, incomplete: true, matched: false, canSave: false };
+    try {
+      const response = await fetch("/api/property", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ street: home.street.trim(), city: home.city.trim(), zip: home.zip }),
+        signal: AbortSignal.timeout(9000),
+      });
+      if (response.ok) result = await response.json();
+    } catch { /* Fall back to manual review. */ }
+    setHome({ ...home, result, loading: false });
+  }
+
+  function updateFacts(changes: Partial<HomeFacts>) {
+    if (home.result) setHome({ ...home, result: { ...home.result, facts: { ...facts, ...changes } } });
+  }
   const saveOnly = draft.timing === "just_pricing";
   const validSlot = days.some((day) => day.date === draft.installDate && !day.closed &&
     day.slots.some((slot) => !slot.full && slot.window === draft.window));
@@ -159,6 +188,8 @@ export function Funnel({
     if (!next.leadId) return;
     await updateLeadAction(next.leadId, {
       zip: next.zip,
+      address: home.result?.canSave ? home.street.trim() + ", " + home.city.trim() + ", CA " + home.zip : "",
+      homeFacts: home.result?.canSave ? facts : undefined,
       situation: next.situation,
       currentType: next.currentType,
       location: next.location,
@@ -173,9 +204,7 @@ export function Funnel({
       installDate: next.installDate,
       window: next.window,
       step: next.step,
-      readout: next.photos.length
-        ? { fuel: "Natural gas", size: "50 gal", year: "2014", sample: true }
-        : undefined,
+      readout: undefined,
     });
   }
 
@@ -217,7 +246,12 @@ export function Funnel({
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email);
   const can = (() => {
     if (draft.busy) return false;
-    if (draft.step === 1) return draft.zip.length === 5;
+    if (draft.step === 1) {
+      if (home.loading || draft.zip.length !== 5) return false;
+      if (home.zipOnly) return true;
+      if (facts) return true;
+      return /^9/.test(home.zip) && /^\d+\s+\S+/.test(home.street.trim()) && home.city.trim().length > 1;
+    }
     if (draft.step === 2) return Boolean(draft.situation);
     if (draft.step === 3) return true;
     if (draft.step === 4) return Boolean(draft.location);
@@ -235,7 +269,7 @@ export function Funnel({
   })();
 
   const buttonLabel = (() => {
-    if (draft.step === 1) return "Start my estimate";
+    if (draft.step === 1) return home.loading ? "Checking records…" : home.zipOnly ? "Start my estimate" : facts ? "Confirm and continue" : "Look up my home";
     if (draft.step === 9 && draft.photos.length < 5) return `Take photo ${draft.photos.length + 1} of 5`;
     if (draft.step === 10) {
       if (quote.singleRange) return "Continue";
@@ -248,6 +282,16 @@ export function Funnel({
   })();
 
   function onPrimary() {
+    if (!can) return;
+    if (draft.step === 1) window.scrollTo(0, 0);
+    if (draft.step === 1 && !home.zipOnly) {
+      if (!facts) { void lookup(); return; }
+      const invalid = document.querySelector<HTMLInputElement>("#home-review input:invalid");
+      if (invalid) { invalid.reportValidity(); return; }
+      void go(2, { currentType: facts.heater || undefined, location: facts.location || undefined,
+        bathrooms: facts.bathrooms ? Math.max(1, Math.min(6, Math.round(facts.bathrooms))) : draft.bathrooms });
+      return;
+    }
     if (draft.step === 9 && draft.photos.length < 5) {
       fileRef.current?.click();
       return;
@@ -258,8 +302,7 @@ export function Funnel({
     }
     const extra: Partial<Draft> = {};
     if (draft.step === 10 && !draft.tier) extra.tier = quote.recommended;
-    const jump = draft.step === 8 && draft.timing === "just_pricing" ? 9 : draft.step + 1;
-    void go(draft.step === 12 && saveOnly ? 13 : jump, extra);
+    void go(steps[position + 1], extra);
   }
 
   return (
@@ -273,31 +316,26 @@ export function Funnel({
                 <ArrowLeft size={18} />
               </Link>
             ) : (
-              <button type="button" className="site-control" aria-label="Back" onClick={() => patch({ step: Math.max(1, draft.step - 1) })}>
+              <button type="button" className="site-control" aria-label="Back" onClick={() => patch({ step: steps[position - 1] ?? 1 })}>
                 <ArrowLeft size={18} />
               </button>
             )}
             <Logo className="h-6 w-auto md:h-9" />
-            <span className="w-12 text-right text-xs text-slate md:w-auto md:text-sm"><span className="hidden md:inline">Step </span>{draft.step} / 13</span>
+            <span className="w-12 text-right text-xs text-slate md:w-auto md:text-sm"><span className="hidden md:inline">Step </span>{position + 1} / {steps.length}</span>
           </header>
 
           <div className="mx-4 mb-4 h-1 shrink-0 overflow-hidden rounded-full bg-line md:mx-0 md:mt-5 md:mb-0">
-            <div className="h-full rounded-full bg-blue transition-all" style={{ width: `${draft.step / 13 * 100}%` }} />
+            <div className="h-full rounded-full bg-blue transition-all" style={{ width: `${(position + 1) / steps.length * 100}%` }} />
           </div>
           <div className="flex min-h-0 flex-1 flex-col px-4 md:justify-center md:px-0 md:pt-9 md:pb-7">
             {draft.step === 1 && (
-              <Step title="What’s your ZIP code?" body="Use the ZIP code where the water heater will be installed.">
-                <label className="text-xs font-medium text-slate md:text-sm md:text-ink" htmlFor="zip">ZIP code</label>
-                <div className="relative mt-1 md:mt-2">
-                  <MapPin aria-hidden className="absolute top-1/2 left-4 hidden -translate-y-1/2 text-blue md:block" size={21} />
-                  <input id="zip" autoComplete="postal-code" onKeyDown={(event) => {
-                    if (event.key === "Enter" && can && !draft.busy) onPrimary();
-                  }} inputMode="numeric" maxLength={5} value={draft.zip} onChange={(event) => patch({ zip: event.target.value.replace(/\D/g, "").slice(0, 5) })} placeholder="95819" className="h-11 w-full rounded-2xl border border-line bg-white px-3 text-base focus:border-blue focus:ring-2 focus:ring-tint focus:outline-none md:h-14 md:rounded-xl md:border-slate/35 md:pl-12 md:text-lg" />
-                </div>
-                {place && <p className="mt-2 text-xs text-graphite md:text-sm" aria-live="polite">{place.confirmed ? `${place.city} · ${place.utility}` : "We’ll confirm service availability for this ZIP code."}</p>}
-                <p className="mt-4 text-xs leading-5 text-slate md:text-sm">
-                  Get an estimate from your photos. A refundable ${deposit} deposit reserves your installation date.
-                </p>
+              <Step title={home.result ? "Check your home details" : home.zipOnly ? "What’s your ZIP code?" : "Where’s the installation?"}
+                body={home.result ? "Correct any details before we use them for your estimate." : home.zipOnly ? undefined : "Check for past water heater permits and available home details."}>
+                {home.result ? (
+                  <div id="home-review"><PropertyReview value={{ ...home, result: home.result }} edit={() => changeAddress({})} update={updateFacts} /></div>
+                ) : (
+                  <AddressFields value={home} change={changeAddress} submit={onPrimary} />
+                )}
               </Step>
             )}
             {draft.step === 2 && (
@@ -430,7 +468,7 @@ export function Funnel({
                 </ul>
                 {draft.photos.length > 0 && (
                   <p className="mt-2 rounded-xl bg-white px-3 py-2 text-xs">
-                    Sample readout (photo reading is not connected): Natural gas, 50 gal, 2014
+                    Photo selected. Automatic equipment identification is unavailable.
                   </p>
                 )}
                 <p className="mt-2 text-[11px] md:text-[13px] text-slate">Heat pump or tankless? We will ask for 2 more photos on the job.</p>
